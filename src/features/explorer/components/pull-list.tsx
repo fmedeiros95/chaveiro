@@ -1,5 +1,6 @@
 import { GitMerge, GitPullRequest, GitPullRequestClosed, GitPullRequestDraft } from "lucide-react";
 import Link from "next/link";
+import { LinkPending } from "@/components/layout/link-pending";
 import { timeAgo } from "@/lib/format";
 import { repoHref } from "../lib/paths";
 import type { PullRequest } from "../server/explorer";
@@ -11,10 +12,10 @@ export function PullList({ id, branch, pulls, closed, now }: { id: number; branc
     <div className="grid gap-3">
       <nav aria-label="Estado" className="flex gap-1">
         <Link href={repoHref(id, { ref: branch, tab: "prs" })} aria-current={closed ? undefined : "page"} className={filter}>
-          Abertos
+          Abertos <LinkPending />
         </Link>
         <Link href={repoHref(id, { ref: branch, tab: "prs", state: "closed" })} aria-current={closed ? "page" : undefined} className={filter}>
-          Fechados
+          Fechados <LinkPending />
         </Link>
       </nav>
       {pulls.length === 0 ? (
@@ -34,7 +35,7 @@ export function PullList({ id, branch, pulls, closed, now }: { id: number; branc
                 <Icon className={`mt-0.5 size-4 shrink-0 ${color}`} aria-label={label} />
                 <div className="min-w-0">
                   <Link href={repoHref(id, { tab: "prs", pull: pull.number })} prefetch={false} className="text-sm font-medium hover:text-primary hover:underline">
-                    {pull.title}
+                    {pull.title} <span className="inline-block align-middle"><LinkPending /></span>
                   </Link>
                   <p className="text-xs break-all text-muted-foreground">
                     #{pull.number} de {pull.author}, {pull.from} → {pull.to}, atualizado {timeAgo(pull.updatedAt, now)}
