@@ -9,6 +9,7 @@ import { listAccounts } from "@/features/accounts/server/account-store";
 import { CiBadge } from "@/features/ci/components/ci-badge";
 import { CloneDialog } from "@/features/clone/components/clone-dialog";
 import { Avatar } from "@/components/ui/avatar";
+import { EditorShortcut } from "@/features/editor/components/editor-shortcut";
 import { RepoNav } from "@/features/explorer/components/repo-nav";
 import { repoHref } from "@/features/explorer/lib/paths";
 import { defaultBranch, listBranches } from "@/features/explorer/server/explorer";
@@ -34,6 +35,9 @@ export default async function RepositoryLayout({ params, children }: LayoutProps
   return (
     <main className="mx-auto grid w-full max-w-5xl grid-cols-1 content-start gap-4 px-4 py-6">
       <BackToList />
+      <Suspense>
+        <EditorShortcut id={id} />
+      </Suspense>
       <header className="flex flex-wrap items-start gap-3">
         <Avatar login={repo.owner} className="size-12 rounded-xl!" />
         <div className="min-w-0 flex-1">

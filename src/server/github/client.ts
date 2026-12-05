@@ -132,14 +132,20 @@ export async function getJson<T>(token: string, path: string): Promise<T> {
   return (await (await request(token, `${API}${path}`)).json()) as T;
 }
 
-/** Única porta de escrita no GitHub. */
-export async function send(token: string, method: "POST" | "PUT" | "PATCH", path: string, body?: object): Promise<void> {
+type Method = "POST" | "PUT" | "PATCH";
+
+/** Única porta de escrita no GitHub (com `send`, quando a resposta não importa). */
+export async function sendJson<T>(token: string, method: Method, path: string, body?: object): Promise<T> {
+  return (await (await request(token, `${API}${path}`, undefined, body ? JSON.stringify(body) : undefined, method)).json()) as T;
+}
+
+export async function send(token: string, method: Method, path: string, body?: object): Promise<void> {
   await request(token, `${API}${path}`, undefined, body ? JSON.stringify(body) : undefined, method);
 }
 
 /** Texto puro (logs). O redirecionamento para fora da API não leva o token. */
-export async function getText(token: string, path: string): Promise<string> {
-  return (await request(token, `${API}${path}`)).text();
+export async function getText(token: string, path: string, accept?: string): Promise<string> {
+  return (await request(token, `${API}${path}`, accept)).text();
 }
 
 export async function getJsonAs<T>(token: string, path: string, accept: string): Promise<T> {

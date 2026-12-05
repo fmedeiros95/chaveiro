@@ -27,6 +27,15 @@ export function repoHref(id: number, options: RepoLink = {}): string {
   return `/repo/${id}${text ? `?${text}` : ""}`;
 }
 
+/** Editor em tela cheia, aberto pela tecla "." ou pelo botão da aba Arquivos. */
+export function editorHref(id: number, options: { ref?: string; path?: string } = {}): string {
+  const query = new URLSearchParams();
+  if (options.ref) query.set("ref", options.ref);
+  if (options.path) query.set("path", options.path);
+  const text = query.toString();
+  return `/editor/${id}${text ? `?${text}` : ""}`;
+}
+
 const IMAGE_TYPES: Record<string, string> = {
   png: "image/png",
   jpg: "image/jpeg",
