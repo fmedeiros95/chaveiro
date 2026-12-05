@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -52,6 +53,18 @@ describe("contas e sincronização", () => {
     expect(readToken(id)).toBe(TOKEN);
     expect(statSync(join(dir, "key")).mode & 0o777).toBe(0o600);
     expect(JSON.stringify(listAccounts())).not.toContain("token");
+  });
+
+  it("o git recebe o token pelo helper, e só para o github.com", () => {
+    const ask = (host: string, action = "get") =>
+      execFileSync(process.execPath, ["scripts/git-credential.mjs", "ana", action], {
+        input: `protocol=https\nhost=${host}\n\n`,
+        env: { ...process.env, CHAVEIRO_DATA_DIR: dir, CHAVEIRO_KEY_FILE: join(dir, "key") },
+        encoding: "utf8",
+      });
+    expect(ask("github.com")).toBe(`username=ana\npassword=${TOKEN}\n`);
+    expect(ask("evil.com")).toBe("");
+    expect(ask("github.com", "store")).toBe("");
   });
 
   it("puxa todas as páginas e as organizações", async () => {

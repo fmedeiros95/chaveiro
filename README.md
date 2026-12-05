@@ -18,7 +18,8 @@ Abra http://localhost:3000, adicione uma conta e cole um token *classic* com os 
 
 - Listar, buscar e filtrar repositórios de todas as contas.
 - Navegar por arquivos, branches, README e commits.
-- Copiar o comando de clone (SSH, HTTPS ou `gh`), um a um ou em lote.
+- Copiar o comando de clone, um a um ou em lote. A opção **Com o token** autentica clone, pull e push
+  pela conta salva, via `~/.config/chaveiro/git-credential` (atalho criado pelo app). Também há SSH e `gh`.
 - Definir o host SSH de cada conta, para quem usa uma chave por conta.
 
 ## Segurança
@@ -26,7 +27,7 @@ Abra http://localhost:3000, adicione uma conta e cole um token *classic* com os 
 - Tokens cifrados (AES-256-GCM) em `data/chaveiro.db`; a chave fica em `~/.config/chaveiro/key`.
 - Isso protege o banco copiado sozinho, mas não contra programas rodando com o seu usuário.
 - O app escuta só em `127.0.0.1` e recusa outros hosts.
-- O escopo `repo` também permite escrita. O app só lê.
+- O escopo `repo` também permite escrita. O app só lê, mas o clone **Com o token** permite `push`.
 - Organizações com SSO ou que bloqueiam tokens classic podem não aparecer.
 
 ## Comandos

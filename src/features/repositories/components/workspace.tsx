@@ -53,11 +53,13 @@ export function Workspace({ accounts, organizations, repositories, now }: Props)
   const owners = listOwners(repositories, organizations, accounts, view.accountId);
   const query = useDeferredValue(view.query);
   const visible = sortRepositories(filterRepositories(repositories, { ...view, query }), view.sort);
-  const targets = visible.map((r) => ({
-    owner: r.owner,
-    name: r.name,
-    sshHost: byId.get(view.accountId ?? r.access[0].accountId)?.sshHost ?? "github.com",
-  }));
+  const targets = visible.flatMap((r) => {
+    // A conta filtrada, se houver; senão, a primeira que alcança o repositório.
+    const account = byId.get(view.accountId ?? r.access[0].accountId);
+    if (!account) return [];
+    const { sshHost, credentialHelper } = account;
+    return [{ owner: r.owner, name: r.name, sshHost, credentialHelper }];
+  });
 
   return (
     <div className="grid h-dvh grid-rows-[auto_1fr] md:grid-cols-[16rem_1fr] md:grid-rows-1">

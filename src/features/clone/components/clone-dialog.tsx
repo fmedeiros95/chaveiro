@@ -16,10 +16,13 @@ import { ProtocolTabs } from "./protocol-tabs";
 type Props = { owner: string; name: string; accounts: Account[]; compact?: boolean };
 
 export function CloneDialog({ owner, name, accounts, compact }: Props) {
-  const [protocol, setProtocol] = useState<Protocol>("ssh");
+  const [protocol, setProtocol] = useState<Protocol>("token");
   const [accountId, setAccountId] = useState(String(accounts[0]?.id));
   const account = accounts.find((a) => String(a.id) === accountId) ?? accounts[0];
-  const command = cloneCommand({ owner, name }, protocol, account?.sshHost ?? "github.com");
+  const command = cloneCommand(
+    { owner, name, sshHost: account.sshHost, credentialHelper: account.credentialHelper },
+    protocol,
+  );
 
   return (
     <Dialog>
@@ -31,7 +34,7 @@ export function CloneDialog({ owner, name, accounts, compact }: Props) {
         <Terminal />
         {!compact && "Clonar"}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="grid-cols-1 sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="break-all pr-6">
             Clonar {owner}/{name}
@@ -49,14 +52,15 @@ export function CloneDialog({ owner, name, accounts, compact }: Props) {
             />
           )}
         </div>
-        <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs select-all">{command}</pre>
+        <pre className="min-w-0 rounded-lg bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap select-all">{command}</pre>
         <div className="justify-self-end">
           <CopyButton text={command} label="Copiar comando" />
         </div>
-        {protocol === "ssh" && account && <SshHostForm key={account.id} account={account} />}
-        {protocol === "https" && (
+        {protocol === "ssh" && <SshHostForm key={account.id} account={account} />}
+        {protocol === "token" && (
           <p className="text-xs text-muted-foreground">
-            Em repositório privado, o git pede usuário e token. O comando nunca leva o token junto.
+            Usa o token de {account.login} salvo aqui, sem pedir senha, inclusive no pull e no push. O token não vai no
+            comando. Se mover a pasta do Chaveiro, abra o app uma vez para atualizar o atalho.
           </p>
         )}
         {protocol === "gh" && (
