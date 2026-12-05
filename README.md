@@ -36,6 +36,28 @@ Abra http://localhost:3000, adicione uma conta e cole um token *classic* com os 
 - **Atividade:** commits dos últimos dias, com resumo para copiar.
 - **Faxina:** repositórios parados, forks esquecidos e clones com trabalho não enviado.
 
+## Mudando de computador
+
+Na máquina antiga:
+
+```bash
+pnpm backup
+```
+
+Na nova (Node 24+, pnpm e git instalados):
+
+```bash
+gh repo clone fmedeiros95/chaveiro
+cd chaveiro
+pnpm install
+pnpm restore ~/chaveiro-backup.chv
+pnpm dev
+```
+
+O arquivo é cifrado com a senha que você criar. Quem tiver o arquivo **e** a senha tem os seus tokens:
+apague-o depois de restaurar. Clones feitos com **Com o token** precisam ser refeitos ou ter o
+caminho do atalho conferido se o usuário do sistema mudar. Atalho e instalador são para Linux.
+
 ## Como aplicativo
 
 ```bash
