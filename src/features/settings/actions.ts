@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { notify } from "@/features/automation/server/notify";
+import { CODE_THEMES } from "@/features/editor/lib/code-theme";
 import { type ActionResult, toActionResult } from "@/lib/action-result";
 import { SYNC_OPTIONS, writeSetting } from "./server/settings-store";
 
@@ -12,6 +13,16 @@ export async function saveAutomationAction(minutes: number, notifications: boole
     writeSetting("sync_minutes", String(value));
     writeSetting("notifications", z.boolean().parse(notifications) ? "on" : "off");
   });
+  revalidatePath("/ajustes");
+  return result;
+}
+
+export async function saveCodeThemeAction(theme: string): Promise<ActionResult> {
+  const result = await toActionResult(() => {
+    writeSetting("code_theme", z.enum(Object.keys(CODE_THEMES) as [string, ...string[]]).parse(theme));
+  });
+  // A aba Arquivos pinta o código no servidor com o tema escolhido.
+  revalidatePath("/repo", "layout");
   revalidatePath("/ajustes");
   return result;
 }

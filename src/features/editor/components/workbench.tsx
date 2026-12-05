@@ -9,7 +9,9 @@ import { SearchSelect } from "@/components/ui/search-select";
 import { Segmented } from "@/components/ui/segmented";
 import { editorHref, repoHref } from "@/features/explorer/lib/paths";
 import type { ActingAccount } from "@/features/interact/server/accounts";
+import { saveCodeThemeAction } from "@/features/settings/actions";
 import { commitAction, readBlobAction } from "../actions";
+import { CODE_THEMES, type CodeTheme, toCodeTheme } from "../lib/code-theme";
 import { branchProblem, buildTree, listChanges, newFileProblem, parentsOf, type Change, type Snapshot } from "../lib/tree";
 import type { Cursor } from "./code-editor";
 import { FileTree } from "./file-tree";
@@ -38,6 +40,7 @@ type Props = {
   snapshot: Snapshot;
   initialPath: string;
   accounts: ActingAccount[];
+  initialTheme: CodeTheme;
 };
 
 function Centered({ children }: { children: React.ReactNode }) {
@@ -60,7 +63,7 @@ const without = <T,>(record: Record<string, T>, key: string) => Object.fromEntri
 const BADGE = { added: "A", modified: "M", deleted: "D" };
 const TONE = { added: "text-emerald-600 dark:text-emerald-400", modified: "text-amber-600 dark:text-amber-400", deleted: "text-destructive" };
 
-export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapshot, initialPath, accounts }: Props) {
+export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapshot, initialPath, accounts, initialTheme }: Props) {
   const router = useRouter();
   const items = useMemo(() => new Map(snapshot.items.map((i) => [i.path, i])), [snapshot.items]);
   const firstFile = items.get(initialPath)?.type === "blob" ? initialPath : null;
@@ -78,6 +81,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
   // A cada clique em "Novo arquivo" o campo recomeça (e volta a ter foco).
   const [creating, setCreating] = useState<{ folder: string; n: number } | null>(null);
   const [cursor, setCursor] = useState<Cursor | null>(null);
+  const [codeTheme, setCodeTheme] = useState(initialTheme);
   const filterInput = useRef<HTMLInputElement>(null);
   const messageInput = useRef<HTMLTextAreaElement>(null);
 
@@ -450,6 +454,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
                 text={current.value}
                 original={showDiff ? (current.original ?? "") : undefined}
                 readOnly={!canEdit}
+                theme={codeTheme}
                 onChange={onChange}
                 onCursor={setCursor}
                 onSave={focusCommit}
@@ -476,6 +481,24 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
             <span>{cursor.language}</span>
           </>
         )}
+        <select
+          aria-label="Tema do código"
+          value={codeTheme}
+          onChange={(e) => {
+            const next = toCodeTheme(e.target.value);
+            setCodeTheme(next);
+            // Vale também para a aba Arquivos; se falhar, o editor já trocou mesmo assim.
+            void saveCodeThemeAction(next).then((r) => !r.ok && console.error(r.error));
+          }}
+          title="Tema do código"
+          className="cursor-pointer bg-transparent outline-none [&>option]:text-foreground"
+        >
+          {Object.entries(CODE_THEMES).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </footer>
     </div>
   );

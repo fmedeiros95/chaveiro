@@ -6,6 +6,7 @@ import { toSegments } from "@/features/explorer/lib/paths";
 import { defaultBranch, listBranches } from "@/features/explorer/server/explorer";
 import { actingAccounts } from "@/features/interact/server/accounts";
 import { findRepositoryRecords } from "@/features/repositories/server/repository-store";
+import { codeTheme } from "@/features/settings/server/settings-store";
 import { GitHubError } from "@/server/github/client";
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
@@ -60,6 +61,7 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/e
       snapshot={snapshot}
       initialPath={toSegments(path).join("/")}
       accounts={accounts}
+      initialTheme={codeTheme()}
     />
   );
 }
