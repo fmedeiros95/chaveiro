@@ -1,4 +1,5 @@
 import "server-only";
+import type { Page } from "@/components/layout/infinite";
 import { readToken } from "@/features/accounts/server/account-store";
 import { getJson, getText } from "@/server/github/client";
 import { logTail, runState, type RunState } from "../lib/runs";
@@ -31,9 +32,9 @@ const toRun = (r: RawRun): Run => ({
   url: r.html_url,
 });
 
-export async function listRuns(target: Target): Promise<Run[]> {
-  const data = await getJson<{ workflow_runs: RawRun[] }>(readToken(target.accountId), `${base(target)}/runs?per_page=40`);
-  return data.workflow_runs.map(toRun);
+export async function listRuns(target: Target, page = 1): Promise<Page<Run>> {
+  const data = await getJson<{ workflow_runs: RawRun[] }>(readToken(target.accountId), `${base(target)}/runs?per_page=40&page=${page}`);
+  return { items: data.workflow_runs.map(toRun), hasMore: data.workflow_runs.length === 40 };
 }
 
 export const readRun = async (target: Target, runId: number) =>
@@ -55,4 +56,13 @@ export async function listJobs(target: Target, runId: number): Promise<Job[]> {
 export async function readJobLog(target: Target, jobId: number): Promise<string | null> {
   // O GitHub apaga logs antigos; sem log, a página continua útil.
   return getText(readToken(target.accountId), `${base(target)}/jobs/${jobId}/logs`).then(logTail, () => null);
+}
+
+/** Avisos do job: explicam falhas que não deixam log (ex.: o job nem chegou a iniciar). */
+export async function listAnnotations(target: Target, jobId: number): Promise<string[]> {
+  const path = `/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.name)}/check-runs/${jobId}/annotations`;
+  return getJson<{ message: string }[]>(readToken(target.accountId), path).then(
+    (items) => [...new Set(items.map((a) => a.message))].slice(0, 10),
+    () => [],
+  );
 }

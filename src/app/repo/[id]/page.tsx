@@ -6,8 +6,10 @@ import { CommitSkeleton, CommitsSkeleton, FilesSkeleton, PullSkeleton } from "@/
 import { CommitView } from "@/features/explorer/components/commit-detail";
 import { CommitList } from "@/features/explorer/components/commit-list";
 import { FilesTab } from "@/features/explorer/components/files-tab";
-import { IssueList, IssueView } from "@/features/explorer/components/issues";
-import { RunList, RunView } from "@/features/explorer/components/runs";
+import { IssueList } from "@/features/explorer/components/issue-list";
+import { IssueView } from "@/features/explorer/components/issues";
+import { RunList } from "@/features/explorer/components/run-list";
+import { RunView } from "@/features/explorer/components/runs";
 import { listIssues } from "@/features/explorer/server/issues";
 import { listRuns } from "@/features/explorer/server/runs";
 import { PullList } from "@/features/explorer/components/pull-list";
@@ -34,7 +36,6 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
   const issue = tab === "issues" ? Math.max(0, Math.trunc(Number(first(query.issue))) || 0) : 0;
   const run = tab === "actions" ? Math.max(0, Math.trunc(Number(first(query.run))) || 0) : 0;
   const pull = tab === "prs" ? Math.max(0, Math.trunc(Number(first(query.pr))) || 0) : 0;
-  const page = Math.max(1, Math.trunc(Number(first(query.pagina))) || 1);
   const closed = first(query.estado) === "fechados";
   const now = Date.now();
 
@@ -92,18 +93,19 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
         );
       }
       if (tab === "issues") {
-        return <IssueList id={id} closed={closed} now={now} issues={await listIssues(target, closed ? "closed" : "open")} />;
+        const initial = await listIssues(target, closed ? "closed" : "open");
+        return <IssueList key={String(closed)} id={id} closed={closed} now={now} initial={initial} />;
       }
-      if (tab === "actions") return <RunList id={id} now={now} runs={await listRuns(target)} />;
+      if (tab === "actions") return <RunList id={id} now={now} initial={await listRuns(target)} />;
       toSegments(path);
       const branch = first(query.ref) ?? (await defaultBranch(target));
       if (tab === "commits") {
-        const commits = await listCommits(target, branch, { path, page });
-        return <CommitList id={id} branch={branch} path={path} page={page} now={now} commits={commits} />;
+        const initial = await listCommits(target, branch, { path });
+        return <CommitList key={`${branch}:${path}`} id={id} branch={branch} path={path} now={now} initial={initial} />;
       }
       if (tab === "prs") {
-        const pulls = await listPulls(target, closed ? "closed" : "open");
-        return <PullList id={id} branch={branch} closed={closed} now={now} pulls={pulls} />;
+        const initial = await listPulls(target, closed ? "closed" : "open");
+        return <PullList key={String(closed)} id={id} branch={branch} closed={closed} now={now} initial={initial} />;
       }
       return <div className="grid grid-cols-1 gap-4">{await FilesTab({ id, target, branch, path, now })}</div>;
     } catch (error) {

@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef } from "react";
+import { LoadMore, useReveal } from "@/components/layout/infinite";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
@@ -107,14 +108,8 @@ export function Workspace({ accounts, organizations, repositories, favorites, no
                   <BulkCloneDialog targets={targets} />
                 </div>
                 {visible.length > 0 ? (
-                  <ul className="divide-y overflow-hidden rounded-xl border bg-card">
-                    {visible.map((repository) => (
-                      <RepositoryRow
-                        key={repository.githubId}
-                        favorite={favoriteIds.has(repository.githubId)}
-                        repository={repository} accounts={byId} now={now} />
-                    ))}
-                  </ul>
+                  // A chave recomeça do topo quando o filtro muda.
+                  <Rows key={listUrl} repositories={visible} accounts={byId} favorites={favoriteIds} now={now} />
                 ) : (
                   <div className="grid justify-items-start gap-3 rounded-xl border bg-card p-6">
                     <p className="text-sm">Nenhum repositório com esses filtros.</p>
@@ -129,5 +124,21 @@ export function Workspace({ accounts, organizations, repositories, favorites, no
         )}
       </main>
     </div>
+  );
+}
+
+type RowsProps = { repositories: Repository[]; accounts: Map<number, Account>; favorites: Set<number>; now: number };
+
+function Rows({ repositories, accounts, favorites, now }: RowsProps) {
+  const { shown, hasMore, more } = useReveal(repositories);
+  return (
+    <>
+      <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+        {shown.map((repository) => (
+          <RepositoryRow key={repository.githubId} favorite={favorites.has(repository.githubId)} repository={repository} accounts={accounts} now={now} />
+        ))}
+      </ul>
+      {hasMore && <LoadMore onLoad={more} />}
+    </>
   );
 }

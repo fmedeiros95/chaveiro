@@ -1,18 +1,23 @@
+"use client";
+
 import Link from "next/link";
+import { useCallback } from "react";
+import { LoadMore, useRemotePages, type Page } from "@/components/layout/infinite";
 import { LinkPending } from "@/components/layout/link-pending";
 import { CopyButton } from "@/features/clone/components/copy-button";
-import { buttonVariants } from "@/components/ui/button";
 import { formatDate, timeAgo } from "@/lib/format";
+import { loadCommitsAction } from "../actions";
 import { repoHref } from "../lib/paths";
-import { COMMITS_PER_PAGE, type Commit } from "../server/explorer";
+import type { Commit } from "../server/explorer";
 import { Avatar } from "./avatar";
 import { Empty, panel } from "./panel";
 
-type Props = { id: number; branch: string; path: string; page: number; commits: Commit[]; now: number };
+type Props = { id: number; branch: string; path: string; initial: Page<Commit>; now: number };
 
-export function CommitList({ id, branch, path, page, commits, now }: Props) {
-  const days = Map.groupBy(commits, (commit) => formatDate(commit.date));
-  const pageLink = (target: number) => repoHref(id, { ref: branch, tab: "commits", path, page: target });
+export function CommitList({ id, branch, path, initial, now }: Props) {
+  const load = useCallback((page: number) => loadCommitsAction(id, branch, path, page), [id, branch, path]);
+  const { items, hasMore, loading, error, more } = useRemotePages(initial, load);
+  const days = Map.groupBy(items, (commit) => formatDate(commit.date));
 
   return (
     <div className="grid gap-4">
@@ -24,7 +29,7 @@ export function CommitList({ id, branch, path, page, commits, now }: Props) {
           </Link>
         </p>
       )}
-      {commits.length === 0 && <Empty>{page > 1 ? "Não há mais commits." : "Ainda não há commits."}</Empty>}
+      {items.length === 0 && <Empty>Ainda não há commits.</Empty>}
       {[...days].map(([day, items]) => (
         <section key={day}>
           <h2 className="mb-1.5 text-xs font-medium text-muted-foreground">{day}</h2>
@@ -46,18 +51,7 @@ export function CommitList({ id, branch, path, page, commits, now }: Props) {
           </ul>
         </section>
       ))}
-      <nav aria-label="Páginas" className="flex justify-center gap-2">
-        {page > 1 && (
-          <Link href={pageLink(page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Mais novos <LinkPending />
-          </Link>
-        )}
-        {commits.length === COMMITS_PER_PAGE && (
-          <Link href={pageLink(page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Mais antigos <LinkPending />
-          </Link>
-        )}
-      </nav>
+      {hasMore && <LoadMore onLoad={more} loading={loading} error={error} />}
     </div>
   );
 }

@@ -1,12 +1,21 @@
+"use client";
+
 import { GitMerge, GitPullRequest, GitPullRequestClosed, GitPullRequestDraft } from "lucide-react";
 import Link from "next/link";
+import { useCallback } from "react";
+import { LoadMore, useRemotePages, type Page } from "@/components/layout/infinite";
 import { LinkPending } from "@/components/layout/link-pending";
 import { timeAgo } from "@/lib/format";
+import { loadPullsAction } from "../actions";
 import { repoHref } from "../lib/paths";
 import type { PullRequest } from "../server/explorer";
 import { Empty, panel } from "./panel";
 
-export function PullList({ id, branch, pulls, closed, now }: { id: number; branch: string; pulls: PullRequest[]; closed: boolean; now: number }) {
+type Props = { id: number; branch: string; initial: Page<PullRequest>; closed: boolean; now: number };
+
+export function PullList({ id, branch, initial, closed, now }: Props) {
+  const load = useCallback((page: number) => loadPullsAction(id, closed, page), [id, closed]);
+  const { items: pulls, hasMore, loading, error, more } = useRemotePages(initial, load);
   const filter = "rounded-md px-3 py-1 text-xs font-medium text-muted-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
   return (
     <div className="grid gap-3">
@@ -46,6 +55,7 @@ export function PullList({ id, branch, pulls, closed, now }: { id: number; branc
           })}
         </ul>
       )}
+      {hasMore && <LoadMore onLoad={more} loading={loading} error={error} />}
     </div>
   );
 }

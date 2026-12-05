@@ -1,0 +1,31 @@
+"use client";
+
+import Link from "next/link";
+import { LoadMore, useReveal } from "@/components/layout/infinite";
+import { repoHref } from "@/features/explorer/lib/paths";
+import type { Repository } from "@/features/repositories/types";
+import { timeAgo } from "@/lib/format";
+
+export function RepoRows({ repositories, now }: { repositories: Repository[]; now: number }) {
+  const { shown, hasMore, more } = useReveal(repositories, 30);
+  return (
+    <>
+      {shown.map((repo) => (
+        <li key={repo.githubId} className="flex items-center gap-3 px-4 py-2 text-sm">
+          <Link href={repoHref(repo.githubId)} prefetch={false} className="min-w-0 flex-1 truncate hover:text-primary hover:underline">
+            {repo.owner}/{repo.name}
+          </Link>
+          <span className="text-xs text-muted-foreground">{repo.pushedAt ? timeAgo(repo.pushedAt, now) : "nunca teve push"}</span>
+          <a href={`${repo.htmlUrl}/settings`} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">
+            Configurar no GitHub
+          </a>
+        </li>
+      ))}
+      {hasMore && (
+        <li>
+          <LoadMore onLoad={more} />
+        </li>
+      )}
+    </>
+  );
+}

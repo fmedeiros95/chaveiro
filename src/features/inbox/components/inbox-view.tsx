@@ -3,6 +3,7 @@
 import { CircleDot, ExternalLink, Eye, GitPullRequest, GitPullRequestDraft, Inbox as InboxIcon, PartyPopper, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { LoadMore, useReveal } from "@/components/layout/infinite";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/layout/empty-state";
 import { statCardClass, StatContent } from "@/components/layout/stat-card";
@@ -27,6 +28,7 @@ export function InboxView({ sections, errors, now }: { sections: Section[]; erro
     const text = `${i.title} ${i.repository} ${i.author}`.toLowerCase();
     return terms.every((t) => text.includes(t));
   });
+  const { shown, hasMore, more } = useReveal(items, 25);
   const total = sections.reduce((sum, s) => sum + s.total, 0);
 
   return (
@@ -56,7 +58,7 @@ export function InboxView({ sections, errors, now }: { sections: Section[]; erro
         />
       ) : (
         <ul className="divide-y overflow-hidden rounded-xl border bg-card">
-          {items.map((item) => {
+          {shown.map((item) => {
             const Icon = section.key === "issues" ? CircleDot : item.draft ? GitPullRequestDraft : GitPullRequest;
             const className = "font-medium hover:text-primary hover:underline";
             return (
@@ -94,6 +96,7 @@ export function InboxView({ sections, errors, now }: { sections: Section[]; erro
           })}
         </ul>
       )}
+      {hasMore && <LoadMore onLoad={more} />}
     </main>
   );
 }

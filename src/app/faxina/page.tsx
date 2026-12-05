@@ -4,13 +4,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { ListSkeleton } from "@/components/layout/skeleton";
+import { RepoRows } from "@/features/cleanup/components/repo-rows";
 import { classify } from "@/features/cleanup/lib/classify";
-import { repoHref } from "@/features/explorer/lib/paths";
 import { listClones } from "@/features/local/server/clones";
 import { mergeByRepository } from "@/features/repositories/lib/catalog";
 import { listRepositoryRecords } from "@/features/repositories/server/repository-store";
-import type { Repository } from "@/features/repositories/types";
-import { timeAgo } from "@/lib/format";
 
 const panel = "overflow-hidden rounded-xl border bg-card";
 
@@ -30,20 +28,6 @@ function Group({ icon, title, hint, count, children }: { icon: React.ReactNode; 
   );
 }
 
-function Rows({ repositories, now }: { repositories: Repository[]; now: number }) {
-  return repositories.map((repo) => (
-    <li key={repo.githubId} className="flex items-center gap-3 px-4 py-2 text-sm">
-      <Link href={repoHref(repo.githubId)} prefetch={false} className="min-w-0 flex-1 truncate hover:text-primary hover:underline">
-        {repo.owner}/{repo.name}
-      </Link>
-      <span className="text-xs text-muted-foreground">{repo.pushedAt ? timeAgo(repo.pushedAt, now) : "nunca teve push"}</span>
-      <a href={`${repo.htmlUrl}/settings`} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">
-        Configurar no GitHub
-      </a>
-    </li>
-  ));
-}
-
 export default async function CleanupPage() {
   await connection();
   // eslint-disable-next-line react-hooks/purity -- renderizado uma vez por requisição, no servidor
@@ -57,13 +41,13 @@ export default async function CleanupPage() {
         <UnsentWork />
       </Suspense>
       <Group icon={<Hourglass />} title="Parados há mais de um ano" hint="Que você administra; candidatos a arquivar" count={stale.length}>
-        <Rows repositories={stale} now={now} />
+        <RepoRows repositories={stale} now={now} />
       </Group>
       <Group icon={<GitFork />} title="Forks esquecidos" hint="Sem push há mais de seis meses" count={forks.length}>
-        <Rows repositories={forks} now={now} />
+        <RepoRows repositories={forks} now={now} />
       </Group>
       <Group icon={<Archive />} title="Já arquivados" hint="Continuam na sua lista" count={archived.length}>
-        <Rows repositories={archived} now={now} />
+        <RepoRows repositories={archived} now={now} />
       </Group>
     </main>
   );
