@@ -1,5 +1,7 @@
 "use client";
 
+import { PersonHover } from "@/components/hover/person-hover";
+import { TimeAgo } from "@/components/hover/time-ago";
 import { CircleDot, ExternalLink, Eye, GitPullRequest, GitPullRequestDraft, Inbox as InboxIcon, PartyPopper, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -9,7 +11,6 @@ import { EmptyState } from "@/components/layout/empty-state";
 import { statCardClass, StatContent } from "@/components/layout/stat-card";
 import { Input } from "@/components/ui/input";
 import { Avatar } from "@/features/explorer/components/avatar";
-import { timeAgo } from "@/lib/format";
 import type { Inbox, Item } from "../server/inbox";
 
 export type LinkedItem = Item & { href: string | null };
@@ -81,10 +82,14 @@ export function InboxView({ sections, errors, now }: { sections: Section[]; erro
                     <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono break-all">
                       {item.repository}#{item.number}
                     </span>
-                    <span className="flex items-center gap-1.5">
-                      <Avatar login={item.author} className="size-4" /> {item.author}
+                    <PersonHover login={item.author}>
+                      <span className="flex items-center gap-1.5">
+                        <Avatar login={item.author} className="size-4" /> {item.author}
+                      </span>
+                    </PersonHover>
+                    <span>
+                      atualizado <TimeAgo iso={item.updatedAt} now={now} />
                     </span>
-                    <span>atualizado {timeAgo(item.updatedAt, now)}</span>
                     <span>via {item.accounts.join(" e ")}</span>
                   </p>
                 </div>

@@ -1,11 +1,13 @@
 "use client";
 
+import { PersonHover } from "@/components/hover/person-hover";
+import { TimeAgo } from "@/components/hover/time-ago";
 import Link from "next/link";
 import { useCallback } from "react";
 import { LoadMore, useRemotePages, type Page } from "@/components/layout/infinite";
 import { LinkPending } from "@/components/layout/link-pending";
 import { CopyButton } from "@/features/clone/components/copy-button";
-import { formatDate, timeAgo } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { loadCommitsAction } from "../actions";
 import { repoHref } from "../lib/paths";
 import type { Commit } from "../server/explorer";
@@ -36,13 +38,17 @@ export function CommitList({ id, branch, path, initial, now }: Props) {
           <ul className={`divide-y ${panel}`}>
             {items.map((commit) => (
               <li key={commit.sha} className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted/60">
-                <Avatar login={commit.login} className="size-7" />
+                <PersonHover login={commit.login}>
+                  <span className="shrink-0">
+                    <Avatar login={commit.login} className="size-7" />
+                  </span>
+                </PersonHover>
                 <div className="min-w-0 flex-1">
                   <Link href={repoHref(id, { ref: branch, commit: commit.sha })} prefetch={false} className="block truncate font-medium hover:text-primary hover:underline">
                     {commit.message} <span className="inline-block align-middle"><LinkPending /></span>
                   </Link>
                   <p className="text-xs text-muted-foreground">
-                    {commit.author}, {timeAgo(commit.date, now)}
+                    {commit.author}, <TimeAgo iso={commit.date} now={now} />
                   </p>
                 </div>
                 <CopyButton text={commit.sha} label={commit.sha.slice(0, 7)} />

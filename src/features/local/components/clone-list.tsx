@@ -1,5 +1,6 @@
 "use client";
 
+import { Tip } from "@/components/ui/tip";
 import { ArrowDown, ArrowUp, CircleCheck, Code, Folder, FolderGit2, GitBranch, HardDrive, PencilLine, RefreshCw, Search } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -146,31 +147,41 @@ function CloneRow({ clone }: { clone: LocalClone }) {
         <span className="flex w-44 justify-end gap-2 text-xs tabular-nums">
           {clone.changes > 0 && <span className="text-amber-500">{clone.changes} alterado(s)</span>}
           {clone.ahead > 0 && (
-            <span title="Commits para enviar" className="flex items-center">
+            <Tip label="Commits para enviar (push)">
+            <span className="flex items-center">
               <ArrowUp className="size-3" />
               {clone.ahead}
             </span>
+            </Tip>
           )}
           {clone.behind > 0 && (
-            <span title="Commits para baixar" className="flex items-center text-primary">
+            <Tip label="Commits para baixar (pull)">
+            <span className="flex items-center text-primary">
               <ArrowDown className="size-3" />
               {clone.behind}
             </span>
+            </Tip>
           )}
           {!clone.changes && !clone.ahead && !clone.behind && (
             <span className="text-muted-foreground">{clone.hasUpstream ? "em dia" : "sem upstream"}</span>
           )}
         </span>
         <span className="flex gap-1">
-          <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(() => fetchCloneAction(clone.path))}>
-            Verificar
-          </Button>
-          <Button variant="outline" size="sm" disabled={pending || !clone.hasUpstream} onClick={() => run(() => pullCloneAction(clone.path))}>
+          <Tip label="Busca novidades no GitHub sem mexer nos arquivos (git fetch)">
+            <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(() => fetchCloneAction(clone.path))}>
+              Verificar
+            </Button>
+          </Tip>
+          <Tip label="Baixa os commits novos, só se der para avançar sem merge">
+            <Button variant="outline" size="sm" disabled={pending || !clone.hasUpstream} onClick={() => run(() => pullCloneAction(clone.path))}>
             Pull
-          </Button>
-          <Button variant="ghost" size="icon-sm" title="Abrir no VS Code" aria-label={`Abrir ${title} no VS Code`} onClick={() => run(() => openCloneAction(clone.path))}>
+            </Button>
+          </Tip>
+          <Tip label="Abrir no VS Code">
+            <Button variant="ghost" size="icon-sm" aria-label={`Abrir ${title} no VS Code`} onClick={() => run(() => openCloneAction(clone.path))}>
             <Code />
-          </Button>
+            </Button>
+          </Tip>
         </span>
       </div>
       {(error ?? clone.error) && (

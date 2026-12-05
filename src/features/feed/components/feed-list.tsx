@@ -1,5 +1,8 @@
 "use client";
 
+import { PersonHover } from "@/components/hover/person-hover";
+import { RepoHover } from "@/components/hover/repo-hover";
+import { TimeAgo } from "@/components/hover/time-ago";
 import { CircleCheck, CircleDot, GitCommitHorizontal, GitMerge, GitPullRequest, GitPullRequestClosed, Rss, Tag } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -10,7 +13,6 @@ import { CopyButton } from "@/features/clone/components/copy-button";
 import { Avatar } from "@/features/explorer/components/avatar";
 import { repoHref } from "@/features/explorer/lib/paths";
 import { summarize } from "@/features/activity/lib/summary";
-import { timeAgo } from "@/lib/format";
 import { dayKey, ranking, type FeedItem, type FeedKind } from "../lib/feed";
 
 const KINDS: Record<FeedKind, { Icon: typeof Rss; color: string; verb: string }> = {
@@ -121,12 +123,14 @@ function Row({ item, now }: { item: FeedItem; now: number }) {
   const className = "text-sm font-medium break-words hover:text-primary hover:underline";
   return (
     <li className="flex gap-3 px-4 py-3 hover:bg-muted/40">
+      <PersonHover login={item.actor}>
       <span className="relative h-fit shrink-0">
         <Avatar login={/^[\w-]+(\[bot\])?$/.test(item.actor) ? item.actor : null} className="size-8" />
         <span className="absolute -right-1 -bottom-1 rounded-full bg-card p-0.5">
           <Icon className={`size-3.5 ${color}`} />
         </span>
       </span>
+      </PersonHover>
       <div className="min-w-0 flex-1">
         <p className="text-xs text-muted-foreground">
           {item.kind === "issue_closed" ? (
@@ -138,7 +142,12 @@ function Row({ item, now }: { item: FeedItem; now: number }) {
               <span className="font-medium text-foreground">{item.actor}</span> {verb}
             </>
           )}{" "}
-          em <span className="font-mono">{item.repository}</span>
+          em{" "}
+          <RepoHover id={item.githubId}>
+            <Link href={repoHref(item.githubId)} prefetch={false} className="font-mono hover:text-primary hover:underline">
+              {item.repository}
+            </Link>
+          </RepoHover>
         </p>
         {target ? (
           <Link href={target} prefetch={false} className={className}>
@@ -150,7 +159,7 @@ function Row({ item, now }: { item: FeedItem; now: number }) {
           </a>
         )}
         <p className="mt-0.5 flex gap-3 text-xs text-muted-foreground tabular-nums">
-          <span>{timeAgo(item.date, now)}</span>
+          <TimeAgo iso={item.date} now={now} />
           {item.number && <span>#{item.number}</span>}
           {item.additions !== undefined && (
             <>

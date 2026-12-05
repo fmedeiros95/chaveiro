@@ -79,19 +79,20 @@ const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paul
 /** Dia no fuso de quem usa, no formato AAAA-MM-DD. */
 export const dayKey = (date: string | number) => dayFormat.format(new Date(date));
 
-export type DayTotals = { day: string; commits: number; additions: number; deletions: number };
+export type DayTotals = { day: string; commits: number; additions: number; deletions: number; repositories: Record<string, number> };
 
 /** Uma entrada por dia do período, inclusive os dias parados. Linhas vêm dos commits. */
 export function dailyTotals(items: FeedItem[], days: number, now: number): DayTotals[] {
   const totals = new Map<string, DayTotals>();
   for (let back = days - 1; back >= 0; back -= 1) {
     const day = dayKey(now - back * 86_400_000);
-    totals.set(day, { day, commits: 0, additions: 0, deletions: 0 });
+    totals.set(day, { day, commits: 0, additions: 0, deletions: 0, repositories: {} });
   }
   for (const item of items) {
     const entry = item.kind === "commit" ? totals.get(dayKey(item.date)) : undefined;
     if (!entry) continue;
     entry.commits += 1;
+    entry.repositories[item.repository] = (entry.repositories[item.repository] ?? 0) + 1;
     entry.additions += item.additions ?? 0;
     entry.deletions += item.deletions ?? 0;
   }

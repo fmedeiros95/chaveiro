@@ -1,8 +1,12 @@
+"use client";
+
+import { TimeAgo } from "@/components/hover/time-ago";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { File, Folder, Link2, Package } from "lucide-react";
 import Link from "next/link";
 import { LinkPending } from "@/components/layout/link-pending";
 import { Bone } from "@/components/layout/skeleton";
-import { formatSize, timeAgo } from "@/lib/format";
+import { formatDate, formatSize, timeAgo } from "@/lib/format";
 import { repoHref } from "../lib/paths";
 import type { Entry, LastCommits } from "../server/explorer";
 import { Avatar } from "./avatar";
@@ -61,17 +65,24 @@ export function FileList({ id, branch, path, entries, commits, now, loading }: P
               <span className="hidden min-w-0 md:block">
                 {loading && <Bone className="h-3 w-3/5" />}
                 {commit && (
-                  <Link
-                    href={repoHref(id, { ref: branch, commit: commit.sha })}
-                    prefetch={false}
-                    title={`${commit.author}: ${commit.message}`}
-                    className="block truncate text-xs text-muted-foreground hover:text-primary hover:underline"
-                  >
-                    {commit.message}
-                  </Link>
+                  <HoverCard>
+                    <HoverCardTrigger
+                      delay={350}
+                      render={<Link href={repoHref(id, { ref: branch, commit: commit.sha })} prefetch={false} className="block truncate text-xs text-muted-foreground hover:text-primary hover:underline" />}
+                    >
+                      {commit.message}
+                    </HoverCardTrigger>
+                    <HoverCardContent align="start" className="grid w-80 gap-2 p-3">
+                      <p className="text-sm font-medium break-words">{commit.message}</p>
+                      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Avatar login={commit.login} /> {commit.author}, {formatDate(commit.date)}
+                      </p>
+                      <code className="font-mono text-xs text-muted-foreground">{commit.sha.slice(0, 12)}</code>
+                    </HoverCardContent>
+                  </HoverCard>
                 )}
               </span>
-              <span className="hidden text-right text-xs text-muted-foreground md:block">{loading ? <Bone className="ml-auto h-3 w-14" /> : commit && timeAgo(commit.date, now)}</span>
+              <span className="hidden text-right text-xs text-muted-foreground md:block">{loading ? <Bone className="ml-auto h-3 w-14" /> : commit && <TimeAgo iso={commit.date} now={now} />}</span>
               <span className="text-right text-xs text-muted-foreground tabular-nums">
                 {entry.type === "file" && formatSize(entry.size)}
               </span>
