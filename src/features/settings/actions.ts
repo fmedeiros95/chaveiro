@@ -18,8 +18,13 @@ export async function saveAutomationAction(minutes: number, notifications: boole
 
 export async function testNotificationAction(): Promise<ActionResult> {
   return toActionResult(async () => {
-    await notify("Chaveiro", "As notificações estão funcionando.").catch(() => {
-      throw new Error("Não consegui notificar. Confira se o comando notify-send existe.");
+    await notify("Chaveiro", "As notificações estão funcionando.").catch((error: unknown) => {
+      console.error("Falha ao notificar:", error);
+      const hint =
+        process.platform === "win32"
+          ? "Confira se as notificações do Windows estão ativadas para o Windows PowerShell."
+          : "Confira se o comando notify-send existe.";
+      throw new Error(`Não consegui notificar. ${hint}`);
     });
   });
 }
