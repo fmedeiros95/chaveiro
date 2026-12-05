@@ -1,13 +1,14 @@
 import "server-only";
 import { scopeWarning } from "@/features/accounts/scopes";
-import { readToken } from "@/features/accounts/server/account-store";
+import { readToken, setTokenExpiry } from "@/features/accounts/server/account-store";
 import { fetchCiStates } from "@/features/ci/server/ci-status";
 import { replaceSnapshot } from "@/features/repositories/server/repository-store";
 import { fetchOrganizations, fetchRepositories, fetchViewer } from "@/server/github/client";
 
 export async function syncAccount(accountId: number): Promise<void> {
   const token = readToken(accountId);
-  const { scopes } = await fetchViewer(token);
+  const { scopes, expiresAt } = await fetchViewer(token);
+  setTokenExpiry(accountId, expiresAt);
   const repositories = await fetchRepositories(token);
 
   // Sem read:org o GitHub nega as organizações; os repositórios ainda valem.

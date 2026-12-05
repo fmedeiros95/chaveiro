@@ -29,6 +29,18 @@ Abra http://localhost:3000, adicione uma conta e cole um token *classic* com os 
 - **Meus clones:** alterações, commits a enviar e a baixar, pull (somente fast-forward) e abrir no VS Code.
 - **Pendências:** revisões pedidas, seus pull requests e issues atribuídas.
 
+## Como aplicativo
+
+```bash
+scripts/install-app.sh
+```
+
+Cria o ícone **Chaveiro** no menu, rodando em http://localhost:4317 como serviço do seu usuário.
+Use `--autostart` para subir no login e `--uninstall` para remover. Rode de novo depois de atualizar o código.
+
+A sincronização automática e as notificações (`notify-send`) funcionam enquanto o app estiver rodando
+e são configuradas em **Ajustes**.
+
 ## Segurança
 
 - Tokens cifrados (AES-256-GCM) em `data/chaveiro.db`; a chave fica em `~/.config/chaveiro/key`.

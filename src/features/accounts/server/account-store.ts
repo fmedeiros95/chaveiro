@@ -7,7 +7,8 @@ import type { Account } from "../types";
 export function listAccounts(): Account[] {
   const rows = db()
     .prepare(
-      `SELECT id, login, avatar_url AS avatarUrl, warning, synced_at AS syncedAt, ssh_host AS sshHost
+      `SELECT id, login, avatar_url AS avatarUrl, warning, synced_at AS syncedAt, ssh_host AS sshHost,
+              token_expires_at AS tokenExpiresAt
        FROM accounts ORDER BY id`,
     )
     .all();
@@ -42,6 +43,10 @@ export function readToken(accountId: number): string {
 
 export function setSshHost(accountId: number, sshHost: string): void {
   db().prepare("UPDATE accounts SET ssh_host = ? WHERE id = ?").run(sshHost, accountId);
+}
+
+export function setTokenExpiry(accountId: number, expiresAt: string | null): void {
+  db().prepare("UPDATE accounts SET token_expires_at = ? WHERE id = ?").run(expiresAt, accountId);
 }
 
 export function deleteAccount(accountId: number): void {

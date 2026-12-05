@@ -7,6 +7,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Di
 import { syncAccountAction } from "@/features/sync/actions";
 import type { ActionResult } from "@/lib/action-result";
 import { timeAgo } from "@/lib/format";
+import { tokenWarning } from "../token-expiry";
 import { accountColor } from "../account-color";
 import { removeAccountAction } from "../actions";
 import type { Account } from "../types";
@@ -25,7 +26,8 @@ export function AccountItem({ account, count, now, selected, onSelect }: Props) 
     });
   };
 
-  const notice = error ?? account.warning;
+  const expiry = tokenWarning(account.tokenExpiresAt, now);
+  const notice = error ?? expiry ?? account.warning;
   const synced = account.syncedAt ? timeAgo(account.syncedAt, now) : "sem dados";
 
   return (
