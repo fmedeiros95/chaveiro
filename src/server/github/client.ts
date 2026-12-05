@@ -64,7 +64,7 @@ export function nextPage(link: string | null): string | null {
   return link?.match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? null;
 }
 
-async function paginate<T>(token: string, path: string) {
+export async function paginate<T>(token: string, path: string) {
   const items: T[] = [];
   let ssoRestricted = false;
   let url: string | null = `${API}${path}`;

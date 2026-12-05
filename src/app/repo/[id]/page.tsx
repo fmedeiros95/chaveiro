@@ -1,24 +1,27 @@
-import { ExternalLink, Lock } from "lucide-react";
+import { ArrowLeft, ExternalLink, Lock } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fragment } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { listAccounts } from "@/features/accounts/server/account-store";
 import { CloneDialog } from "@/features/clone/components/clone-dialog";
-import { CopyButton } from "@/features/clone/components/copy-button";
 import { BranchSelect } from "@/features/explorer/components/branch-select";
-import { CodeView } from "@/features/explorer/components/code-view";
+import { CommitView } from "@/features/explorer/components/commit-detail";
 import { CommitList } from "@/features/explorer/components/commit-list";
-import { FileList } from "@/features/explorer/components/file-list";
-import { Markdown } from "@/features/explorer/components/markdown";
+import { FilesTab } from "@/features/explorer/components/files-tab";
+import { PullList } from "@/features/explorer/components/pull-list";
 import { repoHref, toSegments } from "@/features/explorer/lib/paths";
-import { defaultBranch, listBranches, listCommits, readContent } from "@/features/explorer/server/explorer";
+import { defaultBranch, listBranches, listCommits, listPulls, readCommit } from "@/features/explorer/server/explorer";
 import { BackToList } from "@/features/repositories/components/back-to-list";
 import { findRepositoryRecords } from "@/features/repositories/server/repository-store";
-import { formatSize } from "@/lib/format";
 import { GitHubError } from "@/server/github/client";
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+const TABS = [
+  { value: undefined, label: "Arquivos" },
+  { value: "commits", label: "Commits" },
+  { value: "prs", label: "Pull requests" },
+] as const;
 
 export default async function RepositoryPage({ params, searchParams }: PageProps<"/repo/[id]">) {
   const id = Number((await params).id);
@@ -32,20 +35,24 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
 
   const query = await searchParams;
   const path = first(query.path) ?? "";
-  const tab = first(query.aba) === "commits" ? "commits" : undefined;
-
-  const tabClass = "border-b-2 border-transparent px-1 pb-2 text-sm text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-foreground";
+  const sha = first(query.commit);
+  const aba = first(query.aba);
+  const tab = aba === "commits" || aba === "prs" ? aba : undefined;
+  const page = Math.max(1, Math.trunc(Number(first(query.pagina))) || 1);
+  const closed = first(query.estado) === "fechados";
+  // eslint-disable-next-line react-hooks/purity -- renderizado uma vez por requisição, no servidor
+  const now = Date.now();
 
   return (
-    <main className="mx-auto grid w-full max-w-5xl content-start gap-4 px-4 py-6">
+    <main className="mx-auto grid w-full max-w-5xl grid-cols-1 content-start gap-4 px-4 py-6">
       <BackToList />
       <header className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight break-all">
-            <span>
+            <Link href={repoHref(id)}>
               <span className="font-normal text-muted-foreground">{repo.owner}/</span>
               {repo.name}
-            </span>
+            </Link>
             {repo.private && <Lock className="size-4 shrink-0 text-muted-foreground" aria-label="privado" />}
           </h1>
           {repo.description && <p className="mt-1 max-w-prose text-sm text-muted-foreground">{repo.description}</p>}
@@ -61,27 +68,46 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
 
   async function body() {
     try {
+      if (sha) {
+        return (
+          <>
+            <Link href={repoHref(id, { tab: "commits" })} className="flex w-fit items-center gap-1.5 text-sm text-primary hover:underline">
+              <ArrowLeft className="size-3.5" /> Commits
+            </Link>
+            <CommitView id={id} commit={await readCommit(target, sha)} now={now} />
+          </>
+        );
+      }
       toSegments(path);
-      const [branch, branches] = await Promise.all([
-        first(query.ref) ?? defaultBranch(target),
-        listBranches(target),
-      ]);
+      const [branch, branches] = await Promise.all([first(query.ref) ?? defaultBranch(target), listBranches(target)]);
       return (
         <>
           <div className="flex flex-wrap items-end justify-between gap-3 border-b">
             <nav className="flex gap-4" aria-label="Seções do repositório">
-              <Link href={repoHref(id, { ref: branch })} aria-current={tab ? undefined : "page"} className={tabClass}>
-                Arquivos
-              </Link>
-              <Link href={repoHref(id, { ref: branch, tab: "commits" })} aria-current={tab ? "page" : undefined} className={tabClass}>
-                Commits
-              </Link>
+              {TABS.map(({ value, label }) => (
+                <Link
+                  key={label}
+                  href={repoHref(id, { ref: branch, tab: value })}
+                  aria-current={tab === value ? "page" : undefined}
+                  className="border-b-2 border-transparent px-1 pb-2 text-sm text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+                >
+                  {label}
+                </Link>
+              ))}
             </nav>
-            <div className="pb-2">
-              <BranchSelect id={id} branches={branches} current={branch} tab={tab} />
-            </div>
+            {tab !== "prs" && (
+              <div className="pb-2">
+                <BranchSelect id={id} branches={branches} current={branch} tab={tab} />
+              </div>
+            )}
           </div>
-          {tab ? <CommitList commits={await listCommits(target, branch)} /> : await files(branch)}
+          {tab === "commits" ? (
+            <CommitList id={id} branch={branch} path={path} page={page} now={now} commits={await listCommits(target, branch, { path, page })} />
+          ) : tab === "prs" ? (
+            <PullList id={id} branch={branch} closed={closed} now={now} pulls={await listPulls(target, closed ? "closed" : "open")} />
+          ) : (
+            await FilesTab({ id, target, branch, path, now })
+          )}
         </>
       );
     } catch (error) {
@@ -92,57 +118,5 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
         </p>
       );
     }
-  }
-
-  async function files(branch: string) {
-    const content = await readContent(target, path, branch);
-    const segments = toSegments(path);
-
-    const readme =
-      content.kind === "dir" ? content.entries.find((e) => e.type === "file" && /^readme(\.(md|markdown))?$/i.test(e.name)) : undefined;
-    const readmeContent = readme ? await readContent(target, readme.path, branch) : undefined;
-
-    return (
-      <>
-        {segments.length > 0 && (
-          <nav aria-label="Caminho" className="flex flex-wrap items-center gap-1 font-mono text-xs">
-            <Link href={repoHref(id, { ref: branch })} className="text-primary hover:underline">
-              {repo.name}
-            </Link>
-            {segments.map((segment, index) => (
-              <Fragment key={index}>
-                <span className="text-muted-foreground">/</span>
-                <Link href={repoHref(id, { ref: branch, path: segments.slice(0, index + 1).join("/") })} className="hover:underline">
-                  {segment}
-                </Link>
-              </Fragment>
-            ))}
-          </nav>
-        )}
-        {content.kind === "dir" ? (
-          <>
-            <FileList id={id} branch={branch} path={path} entries={content.entries} />
-            {readme && readmeContent?.kind === "text" && (
-              <section className="rounded-xl border bg-card p-6">
-                <Markdown text={readmeContent.text} owner={repo.owner} name={repo.name} branch={branch} folder={path} />
-              </section>
-            )}
-          </>
-        ) : (
-          <section className="overflow-hidden rounded-xl border bg-card">
-            <div className="flex items-center justify-between gap-3 border-b px-4 py-2 text-xs text-muted-foreground">
-              <span>{formatSize(content.size)}</span>
-              {content.kind === "text" && <CopyButton text={content.text} label="Copiar conteúdo" />}
-            </div>
-            {content.kind === "text" && <CodeView text={content.text} filename={segments.at(-1) ?? ""} />}
-            {content.kind === "image" && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={content.src} alt={segments.at(-1) ?? ""} className="mx-auto max-w-full p-6" />
-            )}
-            {content.kind === "unsupported" && <p className="p-6 text-sm">{content.reason} Abra pelo GitHub.</p>}
-          </section>
-        )}
-      </>
-    );
   }
 }

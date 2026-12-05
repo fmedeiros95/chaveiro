@@ -7,11 +7,16 @@ export function toSegments(path: string): string[] {
 
 export const encodePath = (path: string) => toSegments(path).map(encodeURIComponent).join("/");
 
-export function repoHref(id: number, options: { path?: string; ref?: string; tab?: string } = {}): string {
+type RepoLink = { path?: string; ref?: string; tab?: "commits" | "prs"; commit?: string; page?: number; state?: "closed" };
+
+export function repoHref(id: number, options: RepoLink = {}): string {
   const query = new URLSearchParams();
   if (options.tab) query.set("aba", options.tab);
   if (options.ref) query.set("ref", options.ref);
   if (options.path) query.set("path", options.path);
+  if (options.commit) query.set("commit", options.commit);
+  if (options.page && options.page > 1) query.set("pagina", String(options.page));
+  if (options.state) query.set("estado", "fechados");
   const text = query.toString();
   return `/repo/${id}${text ? `?${text}` : ""}`;
 }
@@ -28,3 +33,14 @@ const IMAGE_TYPES: Record<string, string> = {
 
 export const extension = (name: string) => name.split(".").pop()?.toLowerCase() ?? "";
 export const imageType = (name: string): string | undefined => IMAGE_TYPES[extension(name)];
+
+export const isSha = (value: string) => /^[0-9a-f]{7,40}$/.test(value);
+
+export type DiffLine = { kind: "add" | "del" | "hunk" | "context"; text: string };
+
+export function parsePatch(patch: string): DiffLine[] {
+  return patch.split("\n").map((text) => ({
+    kind: text.startsWith("@@") ? "hunk" : text.startsWith("+") ? "add" : text.startsWith("-") ? "del" : "context",
+    text,
+  }));
+}
