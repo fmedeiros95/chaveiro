@@ -2,7 +2,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { codeToHtml } from "shiki";
 import { saveAccount } from "@/features/accounts/server/account-store";
+import { MONOKAI_VIBRANT, shikiThemeName, toCodeTheme } from "@/features/editor/lib/code-theme";
 import { branchProblem, buildTree, listChanges, newFileProblem, parentsOf, type TreeItem } from "@/features/editor/lib/tree";
 import { editorHref } from "@/features/explorer/lib/paths";
 import { commitFiles } from "@/features/interact/server/write";
@@ -62,6 +64,23 @@ describe("árvore do editor", () => {
   it("monta o link do editor", () => {
     expect(editorHref(5)).toBe("/editor/5");
     expect(editorHref(5, { ref: "feat/x", path: "src/a b.ts" })).toBe("/editor/5?ref=feat%2Fx&path=src%2Fa+b.ts");
+  });
+});
+
+describe("tema do código", () => {
+  it("usa o Monokai Vibrant por padrão e o GitHub quando segue o sistema", () => {
+    expect([toCodeTheme(undefined), toCodeTheme("qualquer"), toCodeTheme("sistema")]).toEqual(["monokai-vibrant", "monokai-vibrant", "sistema"]);
+    expect([shikiThemeName("monokai-vibrant", false), shikiThemeName("sistema", false), shikiThemeName("sistema", true)]).toEqual([
+      "monokai-vibrant",
+      "github-light",
+      "github-dark",
+    ]);
+  });
+
+  it("pinta com as cores do Monokai Vibrant", async () => {
+    const html = await codeToHtml('const a = "texto";', { lang: "ts", theme: MONOKAI_VIBRANT });
+    expect(html).toContain("background-color:#16171D");
+    expect(html).toContain("color:#FFD945"); // string
   });
 });
 

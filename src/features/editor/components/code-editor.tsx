@@ -1,7 +1,9 @@
 "use client";
 
 import * as monaco from "monaco-editor";
-import { useEffect, useRef } from "react";
+import { use, useEffect, useRef } from "react";
+import { type CodeTheme, shikiThemeName } from "../lib/code-theme";
+import { applyTheme, highlighterReady, highlightLanguage, registerExtension } from "./shiki-monaco";
 
 // Cada linguagem com serviço próprio roda num worker; o resto usa o do editor.
 self.MonacoEnvironment = {
@@ -36,13 +38,15 @@ const uriOf = (path: string) => monaco.Uri.from({ scheme: "file", path: `/${path
 const originalUriOf = (path: string) => monaco.Uri.from({ scheme: "original", path: `/${path}` });
 
 function modelFor(uri: monaco.Uri, text: string): monaco.editor.ITextModel {
-  const model = monaco.editor.getModel(uri) ?? monaco.editor.createModel(text, undefined, uri);
+  let model = monaco.editor.getModel(uri);
+  if (!model) {
+    registerExtension(uri.path);
+    model = monaco.editor.createModel(text, undefined, uri);
+  }
   // Descartar uma mudança (ou um commit de fora) troca o texto por baixo do editor.
   if (model.getValue() !== text) model.setValue(text);
   return model;
 }
-
-const dark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
 
 export type Cursor = { line: number; column: number; language: string };
 
@@ -52,13 +56,16 @@ type Props = {
   /** Com o original, mostra lado a lado o que mudou. */
   original?: string;
   readOnly: boolean;
+  theme: CodeTheme;
   onChange: (path: string, value: string) => void;
   onCursor: (cursor: Cursor) => void;
   onSave: () => void;
   onQuickOpen: () => void;
 };
 
-export function CodeEditor({ path, text, original, readOnly, onChange, onCursor, onSave, onQuickOpen }: Props) {
+export function CodeEditor({ path, text, original, readOnly, theme, onChange, onCursor, onSave, onQuickOpen }: Props) {
+  // Suspende até o shiki carregar: assim o código já aparece com as cores certas.
+  const highlighter = use(highlighterReady);
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<monaco.editor.IStandaloneCodeEditor | monaco.editor.IStandaloneDiffEditor | null>(null);
   const views = useRef(new Map<string, monaco.editor.ICodeEditorViewState | null>());
@@ -77,7 +84,6 @@ export function CodeEditor({ path, text, original, readOnly, onChange, onCursor,
     const created = diff
       ? monaco.editor.createDiffEditor(element, { ...options, renderSideBySide: element.clientWidth > 700, originalEditable: false })
       : monaco.editor.create(element, options);
-    monaco.editor.setTheme(dark() ? "vs-dark" : "vs");
     const code = diff ? (created as monaco.editor.IStandaloneDiffEditor).getModifiedEditor() : (created as monaco.editor.IStandaloneCodeEditor);
     code.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => callbacks.current.onSave());
     code.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyP, () => callbacks.current.onQuickOpen());
@@ -94,22 +100,29 @@ export function CodeEditor({ path, text, original, readOnly, onChange, onCursor,
       code.onDidChangeCursorPosition(report),
       code.onDidChangeModel(report),
     ];
-    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const retheme = () => monaco.editor.setTheme(dark() ? "vs-dark" : "vs");
-    scheme.addEventListener("change", retheme);
     editor.current = created;
     return () => {
-      scheme.removeEventListener("change", retheme);
       subscriptions.forEach((s) => s.dispose());
       created.dispose();
       editor.current = null;
     };
   }, [diff]);
 
+  // "Seguir o sistema" acompanha o claro/escuro do sistema enquanto o editor está aberto.
+  useEffect(() => {
+    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => applyTheme(highlighter, shikiThemeName(theme, scheme.matches));
+    apply();
+    if (theme !== "sistema") return;
+    scheme.addEventListener("change", apply);
+    return () => scheme.removeEventListener("change", apply);
+  }, [highlighter, theme]);
+
   useEffect(() => {
     const current = editor.current;
     if (!current) return;
     const model = modelFor(uriOf(path), text);
+    void highlightLanguage(highlighter, model.getLanguageId());
     if (diff) {
       const diffEditor = current as monaco.editor.IStandaloneDiffEditor;
       const before = modelFor(originalUriOf(path), original ?? "");
@@ -130,7 +143,7 @@ export function CodeEditor({ path, text, original, readOnly, onChange, onCursor,
       code.focus();
     }
     code.updateOptions({ readOnly });
-  }, [path, text, original, diff, readOnly]);
+  }, [highlighter, path, text, original, diff, readOnly]);
 
   return <div ref={host} className="size-full" />;
 }

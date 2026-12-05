@@ -5,7 +5,8 @@ import { accountColor } from "@/features/accounts/account-color";
 import { listAccounts } from "@/features/accounts/server/account-store";
 import { daysLeft, EXPIRY_WARNING_DAYS } from "@/features/accounts/token-expiry";
 import { AutomationForm } from "@/features/settings/components/automation-form";
-import { notificationsOn, readSetting, SYNC_OPTIONS, syncMinutes } from "@/features/settings/server/settings-store";
+import { CodeThemeForm } from "@/features/settings/components/code-theme-form";
+import { codeTheme, notificationsOn, readSetting, SYNC_OPTIONS, syncMinutes } from "@/features/settings/server/settings-store";
 import { formatDate, timeAgo } from "@/lib/format";
 
 const card = "rounded-xl border bg-card p-4";
@@ -19,12 +20,15 @@ export default async function SettingsPage() {
 
   return (
     <main className="mx-auto grid w-full max-w-3xl grid-cols-1 content-start gap-4 px-4 py-6">
-      <PageHeader icon={<Settings />} title="Ajustes" description="Automação e saúde dos tokens" />
+      <PageHeader icon={<Settings />} title="Ajustes" description="Automação, tema do código e saúde dos tokens" />
       <section className={card}>
         <AutomationForm minutes={syncMinutes()} notifications={notificationsOn()} options={SYNC_OPTIONS} />
         <p className="mt-3 text-xs text-muted-foreground">
           {finished ? `Última sincronização automática: ${timeAgo(finished, now)}.` : "A sincronização automática ainda não rodou."}
         </p>
+      </section>
+      <section className={card}>
+        <CodeThemeForm theme={codeTheme()} />
       </section>
       <section className={card}>
         <h2 className="mb-2 flex items-center gap-2 text-sm font-medium">
