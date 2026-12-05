@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@/components/ui/avatar";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Tip } from "@/components/ui/tip";
 import { RefreshCw, Trash2, TriangleAlert } from "lucide-react";
@@ -42,8 +43,7 @@ export function AccountItem({ account, count, now, selected, onSelect }: Props) 
           onClick={onSelect}
           className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-1.5 text-left"
         />}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={account.avatarUrl} alt="" className="size-6 rounded-full bg-muted ring-2" style={{ "--tw-ring-color": accountColor(account.id) } as React.CSSProperties} />
+          <Avatar login={account.login} src={account.avatarUrl} className="size-6 ring-2" style={{ "--tw-ring-color": accountColor(account.id) } as React.CSSProperties} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{account.login}</span>
             <span className="block truncate text-xs text-muted-foreground">

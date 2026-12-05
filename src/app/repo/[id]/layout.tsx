@@ -8,7 +8,7 @@ import { accountColor } from "@/features/accounts/account-color";
 import { listAccounts } from "@/features/accounts/server/account-store";
 import { CiBadge } from "@/features/ci/components/ci-badge";
 import { CloneDialog } from "@/features/clone/components/clone-dialog";
-import { Avatar } from "@/features/explorer/components/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { RepoNav } from "@/features/explorer/components/repo-nav";
 import { repoHref } from "@/features/explorer/lib/paths";
 import { defaultBranch, listBranches } from "@/features/explorer/server/explorer";

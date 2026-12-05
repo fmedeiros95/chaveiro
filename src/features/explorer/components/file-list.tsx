@@ -9,7 +9,7 @@ import { Bone } from "@/components/layout/skeleton";
 import { formatDate, formatSize, timeAgo } from "@/lib/format";
 import { repoHref } from "../lib/paths";
 import type { Entry, LastCommits } from "../server/explorer";
-import { Avatar } from "./avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { Empty, panel } from "./panel";
 
 const ICONS = { dir: Folder, file: File, symlink: Link2, submodule: Package };
@@ -32,7 +32,7 @@ export function FileList({ id, branch, path, entries, commits, now, loading }: P
       )}
       {latest && (
         <div className="flex items-center gap-2 border-b bg-muted/50 px-4 py-2 text-sm">
-          <Avatar login={latest.login} />
+          <Avatar login={latest.login} name={latest.author} />
           <span className="font-medium">{latest.author}</span>
           <Link href={repoHref(id, { ref: branch, commit: latest.sha })} prefetch={false} className="min-w-0 flex-1 truncate text-muted-foreground hover:text-primary hover:underline">
             {latest.message}
@@ -75,7 +75,7 @@ export function FileList({ id, branch, path, entries, commits, now, loading }: P
                     <HoverCardContent align="start" className="grid w-80 gap-2 p-3">
                       <p className="text-sm font-medium break-words">{commit.message}</p>
                       <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Avatar login={commit.login} /> {commit.author}, {formatDate(commit.date)}
+                        <Avatar login={commit.login} name={commit.author} /> {commit.author}, {formatDate(commit.date)}
                       </p>
                       <code className="font-mono text-xs text-muted-foreground">{commit.sha.slice(0, 12)}</code>
                     </HoverCardContent>

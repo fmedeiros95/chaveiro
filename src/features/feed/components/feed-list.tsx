@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/layout/empty-state";
 import { LoadMore, useReveal } from "@/components/layout/infinite";
 import { Segmented } from "@/components/ui/segmented";
 import { CopyButton } from "@/features/clone/components/copy-button";
-import { Avatar } from "@/features/explorer/components/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { repoHref } from "@/features/explorer/lib/paths";
 import { summarize } from "@/features/activity/lib/summary";
 import { dayKey, ranking, type FeedItem, type FeedKind } from "../lib/feed";
@@ -125,7 +125,7 @@ function Row({ item, now }: { item: FeedItem; now: number }) {
     <li className="flex gap-3 px-4 py-3 hover:bg-muted/40">
       <PersonHover login={item.actor}>
       <span className="relative h-fit shrink-0">
-        <Avatar login={/^[\w-]+(\[bot\])?$/.test(item.actor) ? item.actor : null} className="size-8" />
+        <Avatar login={item.actor} className="size-8" />
         <span className="absolute -right-1 -bottom-1 rounded-full bg-card p-0.5">
           <Icon className={`size-3.5 ${color}`} />
         </span>
@@ -192,7 +192,7 @@ function Ranking({ title, entries, selected, onSelect, avatars }: RankingProps) 
           const content = (
             <>
               <span className="flex items-center gap-2 text-xs">
-                {avatars && <Avatar login={/^[\w-]+$/.test(entry.name) ? entry.name : null} className="size-4" />}
+                {avatars && <Avatar login={entry.name} className="size-4" />}
                 <span className="min-w-0 flex-1 truncate">{entry.name}</span>
                 <span className="text-muted-foreground tabular-nums">{entry.count}</span>
               </span>
