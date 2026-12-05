@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { useDirectory } from "./directory";
 
@@ -14,8 +15,7 @@ export function PersonHover({ login, children }: { login: string | null; childre
     <HoverCard>
       <HoverCardTrigger render={children} delay={350} />
       <HoverCardContent align="start" className="flex w-72 gap-3 p-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`https://github.com/${login}.png?size=96`} alt="" className="size-12 shrink-0 rounded-full bg-muted" />
+        <Avatar login={login} size={96} className="size-12" />
         <div className="grid min-w-0 content-start gap-1">
           <p className="truncate font-medium">{login}</p>
           <p className="text-xs text-muted-foreground">

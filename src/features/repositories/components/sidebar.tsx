@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@/components/ui/avatar";
 import { KeyRound } from "lucide-react";
 import { AccountItem } from "@/features/accounts/components/account-item";
 import { AddAccountDialog } from "@/features/accounts/components/add-account-dialog";
@@ -57,8 +58,7 @@ export function Sidebar({ accounts, repositories, owners, filters, now, onChange
                         onClick={() => onChange({ owner: filters.owner === owner ? null : owner })}
                         className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-muted aria-pressed:bg-primary/12 aria-pressed:font-medium"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`https://github.com/${owner}.png?size=40`} alt="" loading="lazy" className="size-4 rounded bg-muted" />
+                        <Avatar login={owner} className="size-4 rounded!" />
                         <span className="min-w-0 flex-1 truncate">{owner}</span>
                         <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
                       </button>

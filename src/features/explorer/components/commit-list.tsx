@@ -11,7 +11,7 @@ import { formatDate } from "@/lib/format";
 import { loadCommitsAction } from "../actions";
 import { repoHref } from "../lib/paths";
 import type { Commit } from "../server/explorer";
-import { Avatar } from "./avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { Empty, panel } from "./panel";
 
 type Props = { id: number; branch: string; path: string; initial: Page<Commit>; now: number };
@@ -40,7 +40,7 @@ export function CommitList({ id, branch, path, initial, now }: Props) {
               <li key={commit.sha} className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted/60">
                 <PersonHover login={commit.login}>
                   <span className="shrink-0">
-                    <Avatar login={commit.login} className="size-7" />
+                    <Avatar login={commit.login} name={commit.author} className="size-7" />
                   </span>
                 </PersonHover>
                 <div className="min-w-0 flex-1">

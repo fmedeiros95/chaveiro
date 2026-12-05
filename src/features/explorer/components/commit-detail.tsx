@@ -5,7 +5,7 @@ import { CopyButton } from "@/features/clone/components/copy-button";
 import { formatDate, timeAgo } from "@/lib/format";
 import { parsePatch, repoHref } from "../lib/paths";
 import type { ChangedFile, CommitDetail } from "../server/explorer";
-import { Avatar } from "./avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { panel } from "./panel";
 
 const STATUS: Record<string, string> = { added: "novo", removed: "removido", renamed: "renomeado", copied: "copiado" };
@@ -25,7 +25,7 @@ export function CommitView({ id, commit, now }: { id: number; commit: CommitDeta
         <h2 className="text-lg font-semibold break-words">{commit.message}</h2>
         {commit.body && <pre className="font-mono text-xs whitespace-pre-wrap break-words text-muted-foreground">{commit.body}</pre>}
         <div className="flex flex-wrap items-center gap-3 border-t pt-3 text-sm">
-          <Avatar login={commit.login} />
+          <Avatar login={commit.login} name={commit.author} />
           <span>
             <span className="font-medium">{commit.author}</span>{" "}
             <span className="text-muted-foreground">

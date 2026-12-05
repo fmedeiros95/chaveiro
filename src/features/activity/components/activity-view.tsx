@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/layout/empty-state";
 import { statCardClass, StatContent } from "@/components/layout/stat-card";
 import { Segmented } from "@/components/ui/segmented";
 import { CopyButton } from "@/features/clone/components/copy-button";
-import { Avatar } from "@/features/explorer/components/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { repoHref } from "@/features/explorer/lib/paths";
 import { formatDate } from "@/lib/format";
 import { summarize, type ActivityCommit } from "../lib/summary";
@@ -54,7 +54,7 @@ export function ActivityView({ commits }: { commits: ActivityCommit[] }) {
           <ul className="divide-y overflow-hidden rounded-xl border bg-card">
             {items.map((c) => (
               <li key={`${c.repository}${c.sha}`} className="flex items-center gap-3 px-4 py-2 text-sm">
-                <Avatar login={c.author.includes(" ") ? null : c.author} />
+                <Avatar login={c.author} />
                 <Link href={repoHref(c.githubId, { commit: c.sha })} prefetch={false} className="min-w-0 flex-1 truncate hover:text-primary hover:underline">
                   {c.message}
                 </Link>

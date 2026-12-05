@@ -8,7 +8,7 @@ import { repoHref } from "../lib/paths";
 import { PullActions } from "@/features/interact/components/pull-actions";
 import { actingAccounts } from "@/features/interact/server/accounts";
 import { listPullFiles, readChecks, readPull, readTimeline } from "../server/pull";
-import { Avatar } from "./avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { ChecksPanel } from "./checks-panel";
 import { FileChange } from "./commit-detail";
 import { Empty, panel } from "./panel";

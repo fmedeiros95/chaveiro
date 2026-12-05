@@ -1,7 +1,7 @@
 import { timeAgo } from "@/lib/format";
 import { parsePatch } from "../lib/paths";
 import type { TimelineItem } from "../lib/pull";
-import { Avatar } from "./avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { Markdown } from "./markdown";
 import { panel } from "./panel";
 

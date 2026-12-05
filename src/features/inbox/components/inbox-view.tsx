@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/layout/empty-state";
 import { statCardClass, StatContent } from "@/components/layout/stat-card";
 import { Input } from "@/components/ui/input";
-import { Avatar } from "@/features/explorer/components/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import type { Inbox, Item } from "../server/inbox";
 
 export type LinkedItem = Item & { href: string | null };
