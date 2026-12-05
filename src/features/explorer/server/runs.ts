@@ -53,9 +53,13 @@ export async function listJobs(target: Target, runId: number): Promise<Job[]> {
   }));
 }
 
-export async function readJobLog(target: Target, jobId: number): Promise<string | null> {
+/** O fim do log (padrão) ou ele inteiro, com `full`. */
+export async function readJobLog(target: Target, jobId: number, full = false): Promise<string | null> {
   // O GitHub apaga logs antigos; sem log, a página continua útil.
-  return getText(readToken(target.accountId), `${base(target)}/jobs/${jobId}/logs`).then(logTail, () => null);
+  return getText(readToken(target.accountId), `${base(target)}/jobs/${jobId}/logs`).then(
+    (log) => logTail(log, full ? Infinity : undefined),
+    () => null,
+  );
 }
 
 /** Avisos do job: explicam falhas que não deixam log (ex.: o job nem chegou a iniciar). */

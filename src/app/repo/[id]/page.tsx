@@ -88,7 +88,7 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
             <Link href={repoHref(id, { tab: "actions" })} className={back}>
               <ArrowLeft className="size-3.5" /> Execuções
             </Link>
-            {await RunView({ id, target, runId: run, now })}
+            {await RunView({ id, target, runId: run, fullLog: Math.max(0, Math.trunc(Number(first(query.log))) || 0), now })}
           </div>
         );
       }
