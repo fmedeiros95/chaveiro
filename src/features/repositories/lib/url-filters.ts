@@ -26,7 +26,7 @@ export function writeView(view: ViewState): string {
   if (view.visibility !== "all") params.set("vis", view.visibility);
   if (view.sort !== "recent") params.set("ordem", view.sort);
   const text = params.toString();
-  return text ? `/?${text}` : "/";
+  return text ? `/repos?${text}` : "/repos";
 }
 
 /** Última busca feita, para o link de voltar da página do repositório. */

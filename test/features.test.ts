@@ -43,9 +43,9 @@ describe("explorador", () => {
 describe("filtros na URL", () => {
   it("sempre aponta para a lista e volta ao mesmo estado", () => {
     const view = { ...EMPTY_VIEW, owner: "acme", query: "api", accountId: 2 };
-    expect(writeView(view)).toBe("/?q=api&conta=2&dono=acme");
+    expect(writeView(view)).toBe("/repos?q=api&conta=2&dono=acme");
     expect(readView(new URLSearchParams("q=api&conta=2&dono=acme"))).toEqual(view);
-    expect(writeView(EMPTY_VIEW)).toBe("/");
+    expect(writeView(EMPTY_VIEW)).toBe("/repos");
   });
 });
 

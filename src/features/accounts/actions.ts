@@ -30,13 +30,13 @@ export async function addAccountAction(rawToken: string): Promise<ActionResult> 
     await syncAccount(id);
   });
   // Mesmo se a sincronização falhar, a conta salva precisa aparecer.
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return result;
 }
 
 export async function removeAccountAction(accountId: number): Promise<ActionResult> {
   const result = await toActionResult(async () => deleteAccount(idSchema.parse(accountId)));
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return result;
 }
 
