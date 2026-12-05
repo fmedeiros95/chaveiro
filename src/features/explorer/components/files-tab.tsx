@@ -1,7 +1,9 @@
+import { SquareCode } from "lucide-react";
 import Link from "next/link";
 import { Fragment, Suspense } from "react";
 import { Bone } from "@/components/layout/skeleton";
-import { repoHref, toSegments } from "../lib/paths";
+import { buttonVariants } from "@/components/ui/button";
+import { editorHref, repoHref, toSegments } from "../lib/paths";
 import { lastCommits, listLanguages, readContent, type Entry, type LastCommits } from "../server/explorer";
 import { FileList } from "./file-list";
 import { FileView } from "./file-view";
@@ -54,21 +56,34 @@ export async function FilesTab({ id, target, branch, path, now }: Props) {
           <Languages data={languages} />
         </Suspense>
       )}
-      {segments.length > 0 && (
-        <nav aria-label="Caminho" className="flex flex-wrap items-center gap-1 font-mono text-xs">
-          <Link href={repoHref(id, { ref: branch })} className="text-primary hover:underline">
-            {target.name}
-          </Link>
-          {segments.map((segment, index) => (
-            <Fragment key={index}>
-              <span className="text-muted-foreground">/</span>
-              <Link href={repoHref(id, { ref: branch, path: segments.slice(0, index + 1).join("/") })} className="hover:underline">
-                {segment}
-              </Link>
-            </Fragment>
-          ))}
-        </nav>
-      )}
+      <div className="flex items-center gap-3">
+        {segments.length > 0 ? (
+          <nav aria-label="Caminho" className="flex flex-wrap items-center gap-1 font-mono text-xs">
+            <Link href={repoHref(id, { ref: branch })} className="text-primary hover:underline">
+              {target.name}
+            </Link>
+            {segments.map((segment, index) => (
+              <Fragment key={index}>
+                <span className="text-muted-foreground">/</span>
+                <Link href={repoHref(id, { ref: branch, path: segments.slice(0, index + 1).join("/") })} className="hover:underline">
+                  {segment}
+                </Link>
+              </Fragment>
+            ))}
+          </nav>
+        ) : (
+          <span className="flex-1" />
+        )}
+        <Link
+          href={editorHref(id, { ref: branch, path: clean || undefined })}
+          prefetch={false}
+          title='Abrir no editor (tecla ".")'
+          className={`ml-auto ${buttonVariants({ variant: "outline", size: "sm" })}`}
+        >
+          <SquareCode /> Editor
+          <kbd className="rounded border bg-muted px-1 font-mono text-[10px] text-muted-foreground">.</kbd>
+        </Link>
+      </div>
       {content.kind === "dir" ? (
         <>
           <Suspense key={`${branch}:${clean}`} fallback={<FileList {...list} commits={null} loading />}>
