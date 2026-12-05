@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkPending } from "@/components/layout/link-pending";
 import { CopyButton } from "@/features/clone/components/copy-button";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDate, timeAgo } from "@/lib/format";
@@ -33,7 +34,7 @@ export function CommitList({ id, branch, path, page, commits, now }: Props) {
                 <Avatar login={commit.login} className="size-7" />
                 <div className="min-w-0 flex-1">
                   <Link href={repoHref(id, { ref: branch, commit: commit.sha })} prefetch={false} className="block truncate font-medium hover:text-primary hover:underline">
-                    {commit.message}
+                    {commit.message} <span className="inline-block align-middle"><LinkPending /></span>
                   </Link>
                   <p className="text-xs text-muted-foreground">
                     {commit.author}, {timeAgo(commit.date, now)}
@@ -48,12 +49,12 @@ export function CommitList({ id, branch, path, page, commits, now }: Props) {
       <nav aria-label="Páginas" className="flex justify-center gap-2">
         {page > 1 && (
           <Link href={pageLink(page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Mais novos
+            Mais novos <LinkPending />
           </Link>
         )}
         {commits.length === COMMITS_PER_PAGE && (
           <Link href={pageLink(page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Mais antigos
+            Mais antigos <LinkPending />
           </Link>
         )}
       </nav>

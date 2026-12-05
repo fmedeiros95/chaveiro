@@ -1,27 +1,35 @@
 "use client";
 
 import { Combobox } from "@base-ui/react/combobox";
-import { Check, ChevronsUpDown, GitBranch } from "lucide-react";
+import { Check, ChevronsUpDown, GitBranch, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { repoHref } from "../lib/paths";
 
 type Props = { id: number; branches: string[]; current: string; tab?: "commits" | "prs" };
 
 export function BranchSelect({ id, branches, current, tab }: Props) {
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
   const options = branches.includes(current) ? branches : [current, ...branches];
   return (
     <Combobox.Root
       items={options}
       value={current}
       // Volta para a raiz: o caminho pode não existir na outra branch.
-      onValueChange={(value: string | null) => value && router.push(repoHref(id, { ref: value, tab }))}
+      onValueChange={(value: string | null) => {
+        if (value) startTransition(() => router.push(repoHref(id, { ref: value, tab })));
+      }}
     >
       <Combobox.Trigger
         aria-label={`Branch atual: ${current}. Trocar de branch`}
         className="flex h-8 max-w-72 items-center gap-2 rounded-lg border bg-card px-2.5 text-sm hover:bg-muted data-popup-open:bg-muted"
       >
-        <GitBranch className="size-3.5 shrink-0 text-muted-foreground" />
+        {pending ? (
+          <LoaderCircle className="size-3.5 shrink-0 animate-spin text-primary" aria-label="Carregando" />
+        ) : (
+          <GitBranch className="size-3.5 shrink-0 text-muted-foreground" />
+        )}
         <span className="truncate font-mono text-xs">{current}</span>
         <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
       </Combobox.Trigger>
