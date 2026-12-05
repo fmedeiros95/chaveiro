@@ -1,0 +1,86 @@
+import "server-only";
+
+const API = "https://api.github.com";
+
+export type GitHubUser = { login: string; avatar_url: string };
+export type GitHubOrg = { login: string; avatar_url: string };
+export type GitHubRepo = {
+  id: number;
+  name: string;
+  owner: { login: string; type: string };
+  description: string | null;
+  private: boolean;
+  fork: boolean;
+  archived: boolean;
+  language: string | null;
+  html_url: string;
+  pushed_at: string | null;
+  permissions?: { admin?: boolean; push?: boolean };
+};
+
+export class GitHubError extends Error {}
+
+function explain(response: Response): string {
+  if (response.status === 401) return "O GitHub recusou o token. Ele pode ter expirado ou sido revogado.";
+  if (response.headers.get("x-ratelimit-remaining") === "0") {
+    return "Limite de requisições do GitHub atingido. Tente de novo daqui a pouco.";
+  }
+  if (response.status === 403) return "O token não tem permissão para isso. Confira os escopos repo e read:org.";
+  return `O GitHub respondeu com erro ${response.status}.`;
+}
+
+async function request(token: string, url: string): Promise<Response> {
+  // O token só pode ir para a API do GitHub, inclusive nos links de paginação.
+  if (!url.startsWith(`${API}/`)) throw new GitHubError("Endereço inesperado na resposta do GitHub.");
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token}`,
+        "User-Agent": "chaveiro",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+    });
+  } catch {
+    throw new GitHubError("Não consegui falar com o GitHub. Confira sua conexão.");
+  }
+  if (!response.ok) throw new GitHubError(explain(response));
+  return response;
+}
+
+export function nextPage(link: string | null): string | null {
+  return link?.match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? null;
+}
+
+async function paginate<T>(token: string, path: string) {
+  const items: T[] = [];
+  let ssoRestricted = false;
+  let url: string | null = `${API}${path}`;
+  while (url) {
+    const response: Response = await request(token, url);
+    items.push(...((await response.json()) as T[]));
+    ssoRestricted ||= response.headers.has("x-github-sso");
+    url = nextPage(response.headers.get("link"));
+  }
+  return { items, ssoRestricted };
+}
+
+export async function fetchViewer(token: string) {
+  const response = await request(token, `${API}/user`);
+  const user = (await response.json()) as GitHubUser;
+  // Só tokens classic informam os escopos neste cabeçalho.
+  const header = response.headers.get("x-oauth-scopes");
+  const scopes = header === null ? null : header.split(",").map((s) => s.trim()).filter(Boolean);
+  return { user, scopes };
+}
+
+export const fetchOrganizations = (token: string) => paginate<GitHubOrg>(token, "/user/orgs?per_page=100");
+
+export const fetchRepositories = (token: string) =>
+  paginate<GitHubRepo>(
+    token,
+    "/user/repos?per_page=100&affiliation=owner,collaborator,organization_member",
+  );

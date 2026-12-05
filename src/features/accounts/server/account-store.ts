@@ -1,0 +1,39 @@
+import "server-only";
+import { decrypt, encrypt } from "@/server/crypto";
+import { db } from "@/server/db";
+import type { Account } from "../types";
+
+export function listAccounts(): Account[] {
+  const rows = db()
+    .prepare(
+      `SELECT id, login, avatar_url AS avatarUrl, warning, synced_at AS syncedAt
+       FROM accounts ORDER BY id`,
+    )
+    .all();
+  // node:sqlite devolve objetos sem protótipo, que não podem ir para Client Components.
+  return rows.map((row) => ({ ...row }) as Account);
+}
+
+export function saveAccount(input: { login: string; avatarUrl: string; token: string; warning: string | null }): number {
+  const row = db()
+    .prepare(
+      `INSERT INTO accounts (login, avatar_url, token, warning) VALUES (?, ?, ?, ?)
+       ON CONFLICT (login) DO UPDATE SET
+         avatar_url = excluded.avatar_url, token = excluded.token, warning = excluded.warning
+       RETURNING id`,
+    )
+    .get(input.login, input.avatarUrl, encrypt(input.token), input.warning) as { id: number };
+  return row.id;
+}
+
+export function readToken(accountId: number): string {
+  const row = db().prepare("SELECT token FROM accounts WHERE id = ?").get(accountId) as
+    | { token: string }
+    | undefined;
+  if (!row) throw new Error("Conta não encontrada.");
+  return decrypt(row.token);
+}
+
+export function deleteAccount(accountId: number): void {
+  db().prepare("DELETE FROM accounts WHERE id = ?").run(accountId);
+}
