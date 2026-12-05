@@ -2,7 +2,7 @@ import "server-only";
 import type { Page } from "@/components/layout/infinite";
 import { readToken } from "@/features/accounts/server/account-store";
 import { getJson, getText } from "@/server/github/client";
-import { logTail, runState, type RunState } from "../lib/runs";
+import { parseLog, runState, type LogBlock, type RunState } from "../lib/runs";
 
 type Target = { accountId: number; owner: string; name: string };
 export type Run = { id: number; title: string; workflow: string; branch: string; event: string; state: RunState; createdAt: string; url: string };
@@ -54,10 +54,10 @@ export async function listJobs(target: Target, runId: number): Promise<Job[]> {
 }
 
 /** O fim do log (padrão) ou ele inteiro, com `full`. */
-export async function readJobLog(target: Target, jobId: number, full = false): Promise<string | null> {
+export async function readJobLog(target: Target, jobId: number, full = false): Promise<LogBlock[] | null> {
   // O GitHub apaga logs antigos; sem log, a página continua útil.
   return getText(readToken(target.accountId), `${base(target)}/jobs/${jobId}/logs`).then(
-    (log) => logTail(log, full ? Infinity : undefined),
+    (log) => parseLog(log, full ? Infinity : 200),
     () => null,
   );
 }

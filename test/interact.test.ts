@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { saveAccount } from "@/features/accounts/server/account-store";
-import { logTail, runState } from "@/features/explorer/lib/runs";
+import { ansiSegments, parseLog, runState } from "@/features/explorer/lib/runs";
 import { mergePull, submitReview } from "@/features/interact/server/write";
 import { replaceSnapshot } from "@/features/repositories/server/repository-store";
 
@@ -60,6 +60,23 @@ describe("ações no GitHub", () => {
 describe("actions", () => {
   it("traduz o estado e limpa o log", () => {
     expect([runState("in_progress", null), runState("completed", "timed_out"), runState("completed", "cancelled")]).toEqual(["pending", "failure", "skipped"]);
-    expect(logTail("a\n2026-01-01T10:00:00.123Z \u001b[31merro\u001b[0m\n", 1)).toBe("erro");
+    const log = [
+      "2026-01-01T10:00:00.1Z solto",
+      "2026-01-01T10:00:00.2Z ##[group]Run pnpm test",
+      "2026-01-01T10:00:00.3Z \u001b[36;1mpnpm test\u001b[0m",
+      "2026-01-01T10:00:00.4Z ##[endgroup]",
+      "2026-01-01T10:00:00.5Z ##[error]Process completed with exit code 1.",
+    ].join("\n");
+    expect(parseLog(log)).toEqual([
+      { title: null, lines: [{ n: 1, text: "solto", kind: "plain" }] },
+      { title: { n: 2, text: "Run pnpm test", kind: "plain" }, lines: [{ n: 3, text: "\u001b[36;1mpnpm test\u001b[0m", kind: "plain" }] },
+      { title: null, lines: [{ n: 5, text: "Process completed with exit code 1.", kind: "error" }] },
+    ]);
+    expect(parseLog(log, 1)).toEqual([{ title: null, lines: [{ n: 5, text: "Process completed with exit code 1.", kind: "error" }] }]);
+    expect(ansiSegments("a\u001b[31;1mb\u001b[0mc")).toEqual([
+      { text: "a", color: null, bold: false, dim: false },
+      { text: "b", color: 31, bold: true, dim: false },
+      { text: "c", color: null, bold: false, dim: false },
+    ]);
   });
 });

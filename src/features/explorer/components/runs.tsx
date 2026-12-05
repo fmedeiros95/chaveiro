@@ -7,6 +7,7 @@ import { RerunButton } from "@/features/interact/components/rerun-button";
 import { actingAccounts } from "@/features/interact/server/accounts";
 import { timeAgo } from "@/lib/format";
 import { repoHref } from "../lib/paths";
+import { LogView } from "./log-view";
 import { listAnnotations, listJobs, readJobLog, readRun } from "../server/runs";
 import { panel } from "./panel";
 import { State } from "./run-state";
@@ -85,12 +86,14 @@ async function Log({ target, jobId, full }: { target: Target; jobId: number; ful
       </div>
     );
   }
+  const last = log.at(-1);
+  const total = last ? (last.lines.at(-1) ?? last.title)?.n ?? 0 : 0;
   return (
     <details open className="border-t">
       <summary className="cursor-pointer px-4 py-2 text-xs text-muted-foreground">
-        {full ? `Log completo (${log.split("\n").length} linhas)` : "Fim do log"}
+        {full ? `Log completo (${total} linhas)` : "Fim do log"}
       </summary>
-      <pre className={`${full ? "max-h-[75vh]" : "max-h-96"} overflow-auto border-t bg-background p-4 font-mono text-xs leading-5`}>{log}</pre>
+      <LogView blocks={log} className={`border-t ${full ? "max-h-[75vh]" : "max-h-96"}`} />
     </details>
   );
 }
