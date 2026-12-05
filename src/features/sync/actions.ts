@@ -7,6 +7,6 @@ import { syncAccount } from "./server/sync-account";
 
 export async function syncAccountAction(accountId: number): Promise<ActionResult> {
   const result = await toActionResult(() => syncAccount(z.number().int().positive().parse(accountId)));
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return result;
 }

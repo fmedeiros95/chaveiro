@@ -9,11 +9,11 @@ export function BackToList() {
   const router = useRouter();
   return (
     <Link
-      href="/"
+      href="/repos"
       className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       onClick={(event) => {
         event.preventDefault();
-        router.push(sessionStorage.getItem(LIST_URL_KEY) ?? "/");
+        router.push(sessionStorage.getItem(LIST_URL_KEY) ?? "/repos");
       }}
     >
       <ArrowLeft className="size-4" /> Repositórios

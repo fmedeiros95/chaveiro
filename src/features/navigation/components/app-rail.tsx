@@ -1,12 +1,13 @@
 "use client";
 
-import { FolderGit2, GitPullRequest, KeyRound, Search, Settings, Activity, Code, Sparkles } from "lucide-react";
+import { FolderGit2, GitPullRequest, KeyRound, House, Search, Settings, Activity, Code, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OPEN_PALETTE_EVENT } from "./command-palette";
 
 const ITEMS = [
-  { href: "/", label: "Repos", Icon: KeyRound, active: (p: string) => p === "/" || p.startsWith("/repo") },
+  { href: "/", label: "Início", Icon: House, active: (p: string) => p === "/" },
+  { href: "/repos", label: "Repos", Icon: KeyRound, active: (p: string) => p.startsWith("/repo") },
   { href: "/clones", label: "Clones", Icon: FolderGit2, active: (p: string) => p.startsWith("/clones") },
   { href: "/pendencias", label: "Pendências", Icon: GitPullRequest, active: (p: string) => p.startsWith("/pendencias") },
   { href: "/busca", label: "Código", Icon: Code, active: (p: string) => p.startsWith("/busca") },

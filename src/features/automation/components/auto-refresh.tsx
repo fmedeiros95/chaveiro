@@ -12,7 +12,7 @@ export function AutoRefresh() {
     let last = Date.now();
     const refresh = () => {
       // Só a lista: as outras telas consultam o GitHub a cada atualização.
-      if (document.visibilityState !== "visible" || window.location.pathname !== "/") return;
+      if (document.visibilityState !== "visible" || window.location.pathname !== "/repos") return;
       if (Date.now() - last < EVERY_MS) return;
       last = Date.now();
       router.refresh();

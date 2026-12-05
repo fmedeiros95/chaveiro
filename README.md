@@ -16,7 +16,9 @@ Abra http://localhost:3000, adicione uma conta e cole um token *classic* com os 
 
 ## O que dá para fazer
 
-- Listar, buscar e filtrar repositórios de todas as contas.
+- **Início:** feed de commits, pull requests, issues e versões; calendário de contribuições somando as
+  contas; commits e linhas por dia. Olha até 60 repositórios com atividade recente.
+- Listar, buscar e filtrar repositórios de todas as contas (em `/repos`).
 - Navegar por arquivos, branches, README e commits.
 - Copiar o comando de clone, um a um ou em lote. A opção **Com o token** autentica clone, pull e push
   pela conta salva, via `~/.config/chaveiro/git-credential` (atalho criado pelo app). Também há SSH e `gh`.
