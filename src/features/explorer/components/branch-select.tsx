@@ -4,9 +4,9 @@ import { Combobox } from "@base-ui/react/combobox";
 import { Check, ChevronsUpDown, GitBranch, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { repoHref } from "../lib/paths";
+import { repoHref, type RepoTab } from "../lib/paths";
 
-type Props = { id: number; branches: string[]; current: string; tab?: "commits" | "prs" };
+type Props = { id: number; branches: string[]; current: string; tab?: RepoTab };
 
 export function BranchSelect({ id, branches, current, tab }: Props) {
   const router = useRouter();

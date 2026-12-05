@@ -10,6 +10,8 @@ const TABS = [
   { value: undefined, label: "Arquivos" },
   { value: "commits", label: "Commits" },
   { value: "prs", label: "Pull requests" },
+  { value: "issues", label: "Issues" },
+  { value: "actions", label: "Actions" },
 ] as const;
 
 /** Fica no layout: abas e seletor não são redesenhados a cada navegação. */
@@ -17,7 +19,7 @@ export function RepoNav({ id, branches, defaultBranch }: { id: number; branches:
   const query = useSearchParams();
   const aba = query.get("aba");
   const commit = query.get("commit");
-  const tab = commit ? "commits" : aba === "commits" || aba === "prs" ? aba : undefined;
+  const tab = commit ? "commits" : TABS.find((t) => t.value === aba)?.value;
   const ref = query.get("ref");
   const branch = ref ?? defaultBranch;
 
@@ -36,7 +38,7 @@ export function RepoNav({ id, branches, defaultBranch }: { id: number; branches:
           </Link>
         ))}
       </nav>
-      {tab !== "prs" && !commit && (
+      {(!tab || tab === "commits") && !commit && (
         <div className="pb-2">
           <BranchSelect id={id} branches={branches} current={branch} tab={tab} />
         </div>

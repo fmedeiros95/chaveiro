@@ -5,6 +5,8 @@ import { Bone, CommentsSkeleton, DiffSkeleton } from "@/components/layout/skelet
 import { buttonVariants } from "@/components/ui/button";
 import { timeAgo } from "@/lib/format";
 import { repoHref } from "../lib/paths";
+import { PullActions } from "@/features/interact/components/pull-actions";
+import { actingAccounts } from "@/features/interact/server/accounts";
 import { listPullFiles, readChecks, readPull, readTimeline } from "../server/pull";
 import { Avatar } from "./avatar";
 import { ChecksPanel } from "./checks-panel";
@@ -51,7 +53,7 @@ export async function PullView({ id, target, number, files, now }: Props) {
           {pull.conflicts && <p className="mt-1 text-sm text-destructive">Há conflitos com a branch de destino.</p>}
         </div>
         <a href={pull.url} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
-          <ExternalLink /> Revisar no GitHub
+          <ExternalLink /> Abrir no GitHub
         </a>
       </div>
       <nav aria-label="Seções do pull request" className="flex gap-4 border-b">
@@ -79,6 +81,17 @@ export async function PullView({ id, target, number, files, now }: Props) {
             <Suspense fallback={<CommentsSkeleton />}>
               <Conversation target={target} number={number} repo={repo} now={now} />
             </Suspense>
+            <PullActions
+              githubId={id}
+              number={number}
+              fullName={`${target.owner}/${target.name}`}
+              accounts={actingAccounts(id)}
+              open={pull.state === "open" || pull.state === "draft"}
+              mergeable={pull.state === "open" && !pull.conflicts}
+              author={pull.author}
+              headSha={pull.headSha}
+              base={pull.to}
+            />
           </div>
           <aside className="order-first grid gap-3 lg:sticky lg:top-4 lg:order-none">
             <Suspense fallback={<Bone className="h-28 rounded-xl" />}>
