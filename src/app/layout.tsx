@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { connection } from "next/server";
 import { listFavorites } from "@/features/favorites/server/favorite-store";
+import { AutoRefresh } from "@/features/automation/components/auto-refresh";
 import { AppRail } from "@/features/navigation/components/app-rail";
 import { CommandPalette } from "@/features/navigation/components/command-palette";
 import { mergeByRepository } from "@/features/repositories/lib/catalog";
@@ -26,6 +27,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${body.variable} ${code.variable} antialiased`}>
       <body className="flex h-dvh flex-col-reverse md:flex-row">
         <AppRail />
+        <AutoRefresh />
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</div>
         <CommandPalette repositories={repositories} />
       </body>

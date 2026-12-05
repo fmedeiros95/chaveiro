@@ -52,7 +52,8 @@ describe("contas e sincronização", () => {
     expect(stored.token).not.toContain(TOKEN);
     expect(readToken(id)).toBe(TOKEN);
     expect(statSync(join(dir, "key")).mode & 0o777).toBe(0o600);
-    expect(JSON.stringify(listAccounts())).not.toContain("token");
+    expect(Object.keys(listAccounts()[0])).not.toContain("token");
+    expect(JSON.stringify(listAccounts())).not.toContain(TOKEN);
   });
 
   it("o git recebe o token pelo helper, e só para o github.com", () => {

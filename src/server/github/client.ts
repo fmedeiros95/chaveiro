@@ -77,13 +77,20 @@ export async function paginate<T>(token: string, path: string) {
   return { items, ssoRestricted };
 }
 
+/** O GitHub manda no formato "2027-01-31 23:00:00 UTC"; sem cabeçalho, o token não expira. */
+export function parseExpiration(header: string | null): string | null {
+  const time = header ? Date.parse(header.replace(" UTC", "Z").replace(" ", "T")) : NaN;
+  return Number.isNaN(time) ? null : new Date(time).toISOString();
+}
+
 export async function fetchViewer(token: string) {
   const response = await request(token, `${API}/user`);
   const user = (await response.json()) as GitHubUser;
   // Só tokens classic informam os escopos neste cabeçalho.
   const header = response.headers.get("x-oauth-scopes");
   const scopes = header === null ? null : header.split(",").map((s) => s.trim()).filter(Boolean);
-  return { user, scopes };
+  const expiresAt = parseExpiration(response.headers.get("github-authentication-token-expiration"));
+  return { user, scopes, expiresAt };
 }
 
 export const fetchOrganizations = (token: string) => paginate<GitHubOrg>(token, "/user/orgs?per_page=100");

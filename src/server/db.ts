@@ -47,6 +47,11 @@ const MIGRATIONS = [
   CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   ALTER TABLE repositories ADD COLUMN ci_state TEXT;
   `,
+  // O que já foi notificado, para não avisar duas vezes.
+  `
+  ALTER TABLE accounts ADD COLUMN token_expires_at TEXT;
+  CREATE TABLE seen_events (key TEXT PRIMARY KEY);
+  `,
 ];
 
 let connection: DatabaseSync | undefined;
