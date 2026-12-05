@@ -8,6 +8,12 @@ src/
     repositories/  catálogo, filtros e a tela principal
     explorer/   arquivos, README e commits (direto do GitHub, sem guardar)
     clone/      comandos de clone
+    ci/         status do CI (GraphQL, junto da sincronização)
+    favorites/  repositórios marcados
+    local/      clones na máquina: varrer, clonar, verificar, pull, abrir
+    inbox/      pull requests e issues, direto do GitHub
+    navigation/ barra lateral e busca Ctrl+K
+    settings/   preferências (pasta de projetos)
     sync/       traz os dados do GitHub para o banco
   server/       infraestrutura: banco, criptografia, cliente do GitHub
   components/ui/  componentes do shadcn

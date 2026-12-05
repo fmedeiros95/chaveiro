@@ -1,14 +1,14 @@
 import "server-only";
 import type { GitHubOrg, GitHubRepo } from "@/server/github/client";
 import { db, transaction } from "@/server/db";
-import type { Organization, RepositoryRecord } from "../types";
+import type { CiState, Organization, RepositoryRecord } from "../types";
 
 export function listRepositoryRecords(): RepositoryRecord[] {
   return db()
     .prepare(
       `SELECT account_id AS accountId, github_id AS githubId, owner, owner_type AS ownerType, name,
               description, private, fork, archived, language, html_url AS htmlUrl,
-              pushed_at AS pushedAt, permission
+              pushed_at AS pushedAt, permission, ci_state AS ciState
        FROM repositories`,
     )
     .all()
@@ -35,7 +35,12 @@ export function findRepositoryRecords(githubId: number): RepositoryRecord[] {
 /** Troca a foto da conta de uma vez só: ou entra tudo, ou fica como estava. */
 export function replaceSnapshot(
   accountId: number,
-  snapshot: { organizations: GitHubOrg[]; repositories: GitHubRepo[]; warning: string | null },
+  snapshot: {
+    organizations: GitHubOrg[];
+    repositories: GitHubRepo[];
+    warning: string | null;
+    ciStates?: Map<number, CiState>;
+  },
 ): void {
   const database = db();
   transaction(database, () => {
@@ -46,7 +51,7 @@ export function replaceSnapshot(
     for (const org of snapshot.organizations) insertOrg.run(accountId, org.login, org.avatar_url);
 
     const insertRepo = database.prepare(
-      "INSERT OR REPLACE INTO repositories VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT OR REPLACE INTO repositories VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     );
     for (const repo of snapshot.repositories) {
       insertRepo.run(
@@ -63,6 +68,7 @@ export function replaceSnapshot(
         repo.html_url,
         repo.pushed_at,
         repo.permissions?.admin ? "admin" : repo.permissions?.push ? "write" : "read",
+        snapshot.ciStates?.get(repo.id) ?? null,
       );
     }
 

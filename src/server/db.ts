@@ -41,6 +41,12 @@ const MIGRATIONS = [
   `,
   // Apelido do ~/.ssh/config, para quem usa uma chave por conta.
   "ALTER TABLE accounts ADD COLUMN ssh_host TEXT NOT NULL DEFAULT 'github.com'",
+  // Favoritos ficam fora de "repositories", que é refeita a cada sincronização.
+  `
+  CREATE TABLE favorites (github_id INTEGER PRIMARY KEY);
+  CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+  ALTER TABLE repositories ADD COLUMN ci_state TEXT;
+  `,
 ];
 
 let connection: DatabaseSync | undefined;

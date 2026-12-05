@@ -36,13 +36,15 @@ function explain(response: Response): string {
   return `O GitHub respondeu com erro ${response.status}.`;
 }
 
-async function request(token: string, url: string, accept = "application/vnd.github+json"): Promise<Response> {
+async function request(token: string, url: string, accept = "application/vnd.github+json", body?: string): Promise<Response> {
   // O token só pode ir para a API do GitHub, inclusive nos links de paginação.
   if (!url.startsWith(`${API}/`)) throw new GitHubError("Endereço inesperado na resposta do GitHub.");
   let response: Response;
   try {
     response = await fetch(url, {
       cache: "no-store",
+      method: body ? "POST" : "GET",
+      body,
       signal: AbortSignal.timeout(30_000),
       headers: {
         Accept: accept,
@@ -91,6 +93,14 @@ export const fetchRepositories = (token: string) =>
     token,
     "/user/repos?per_page=100&affiliation=owner,collaborator,organization_member",
   );
+
+export async function graphql<T>(token: string, query: string): Promise<T> {
+  const response = await request(token, `${API}/graphql`, undefined, JSON.stringify({ query }));
+  const { data, errors } = (await response.json()) as { data?: T; errors?: { message: string }[] };
+  // Erro parcial (um repositório inacessível) ainda traz os demais em "data".
+  if (!data) throw new GitHubError(errors?.[0]?.message ?? "O GitHub não respondeu a consulta.");
+  return data;
+}
 
 export async function getJson<T>(token: string, path: string): Promise<T> {
   return (await (await request(token, `${API}${path}`)).json()) as T;

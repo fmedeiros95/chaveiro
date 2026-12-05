@@ -1,5 +1,7 @@
 export type Permission = "admin" | "write" | "read";
 
+export type CiState = "success" | "failure" | "pending";
+
 export type RepositoryRecord = {
   accountId: number;
   githubId: number;
@@ -14,6 +16,7 @@ export type RepositoryRecord = {
   htmlUrl: string;
   pushedAt: string | null;
   permission: Permission;
+  ciState: CiState | null;
 };
 
 export type Organization = { accountId: number; login: string; avatarUrl: string };

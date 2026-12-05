@@ -9,25 +9,30 @@ import { Segmented } from "@/components/ui/segmented";
 import { AddAccountDialog } from "@/features/accounts/components/add-account-dialog";
 import type { Account } from "@/features/accounts/types";
 import { BulkCloneDialog } from "@/features/clone/components/bulk-clone-dialog";
-import { filterRepositories, listOwners, sortRepositories, type Sort, type Visibility } from "../lib/catalog";
+import { filterRepositories, listOwners, sortRepositories, type Scope, type Sort, type Visibility } from "../lib/catalog";
 import { EMPTY_VIEW, LIST_URL_KEY, readView, writeView, type ViewState } from "../lib/url-filters";
 import type { Organization, Repository } from "../types";
 import { RepositoryRow } from "./repository-row";
 import { Sidebar } from "./sidebar";
 
-type Props = { accounts: Account[]; organizations: Organization[]; repositories: Repository[]; now: number };
+type Props = { accounts: Account[]; organizations: Organization[]; repositories: Repository[]; favorites: number[]; now: number };
 
 const VISIBILITY: { value: Visibility; label: string }[] = [
   { value: "all", label: "Todos" },
   { value: "public", label: "Públicos" },
   { value: "private", label: "Privados" },
 ];
+const SCOPES: { value: Scope; label: string }[] = [
+  { value: "all", label: "Tudo" },
+  { value: "favorites", label: "Favoritos" },
+  { value: "failing", label: "CI quebrado" },
+];
 const SORTS: { value: Sort; label: string }[] = [
   { value: "recent", label: "Recentes" },
   { value: "name", label: "A–Z" },
 ];
 
-export function Workspace({ accounts, organizations, repositories, now }: Props) {
+export function Workspace({ accounts, organizations, repositories, favorites, now }: Props) {
   // Os filtros moram na URL: voltar de um repositório não perde nada.
   const stored = readView(useSearchParams());
   // Conta removida não pode continuar filtrando a lista.
@@ -52,7 +57,8 @@ export function Workspace({ accounts, organizations, repositories, now }: Props)
   const byId = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts]);
   const owners = listOwners(repositories, organizations, accounts, view.accountId);
   const query = useDeferredValue(view.query);
-  const visible = sortRepositories(filterRepositories(repositories, { ...view, query }), view.sort);
+  const favoriteIds = new Set(favorites);
+  const visible = sortRepositories(filterRepositories(repositories, { ...view, query }, favoriteIds), view.sort);
   const targets = visible.flatMap((r) => {
     // A conta filtrada, se houver; senão, a primeira que alcança o repositório.
     const account = byId.get(view.accountId ?? r.access[0].accountId);
@@ -62,7 +68,7 @@ export function Workspace({ accounts, organizations, repositories, now }: Props)
   });
 
   return (
-    <div className="grid h-dvh grid-rows-[auto_1fr] md:grid-cols-[16rem_1fr] md:grid-rows-1">
+    <div className="grid h-full grid-rows-[auto_1fr] md:grid-cols-[16rem_1fr] md:grid-rows-1">
       <Sidebar accounts={accounts} repositories={repositories} owners={owners} filters={view} now={now} onChange={set} />
       <main className="flex min-h-0 min-w-0 flex-col">
         {accounts.length === 0 ? (
@@ -88,6 +94,7 @@ export function Workspace({ accounts, organizations, repositories, now }: Props)
                   onChange={(e) => set({ query: e.target.value })}
                 />
               </div>
+              <Segmented label="Mostrar" options={SCOPES} value={view.scope} onChange={(scope) => set({ scope })} />
               <Segmented label="Visibilidade" options={VISIBILITY} value={view.visibility} onChange={(visibility) => set({ visibility })} />
               <Segmented label="Ordem" options={SORTS} value={view.sort} onChange={(sort) => set({ sort })} />
             </div>
@@ -102,7 +109,10 @@ export function Workspace({ accounts, organizations, repositories, now }: Props)
                 {visible.length > 0 ? (
                   <ul className="divide-y overflow-hidden rounded-xl border bg-card">
                     {visible.map((repository) => (
-                      <RepositoryRow key={repository.githubId} repository={repository} accounts={byId} now={now} />
+                      <RepositoryRow
+                        key={repository.githubId}
+                        favorite={favoriteIds.has(repository.githubId)}
+                        repository={repository} accounts={byId} now={now} />
                     ))}
                   </ul>
                 ) : (
