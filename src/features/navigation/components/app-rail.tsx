@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderGit2, GitPullRequest, KeyRound, Search, Settings } from "lucide-react";
+import { FolderGit2, GitPullRequest, KeyRound, Search, Settings, Activity, Code, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OPEN_PALETTE_EVENT } from "./command-palette";
@@ -9,6 +9,9 @@ const ITEMS = [
   { href: "/", label: "Repos", Icon: KeyRound, active: (p: string) => p === "/" || p.startsWith("/repo") },
   { href: "/clones", label: "Clones", Icon: FolderGit2, active: (p: string) => p.startsWith("/clones") },
   { href: "/pendencias", label: "Pendências", Icon: GitPullRequest, active: (p: string) => p.startsWith("/pendencias") },
+  { href: "/busca", label: "Código", Icon: Code, active: (p: string) => p.startsWith("/busca") },
+  { href: "/atividade", label: "Atividade", Icon: Activity, active: (p: string) => p.startsWith("/atividade") },
+  { href: "/faxina", label: "Faxina", Icon: Sparkles, active: (p: string) => p.startsWith("/faxina") },
   { href: "/ajustes", label: "Ajustes", Icon: Settings, active: (p: string) => p.startsWith("/ajustes") },
 ];
 
@@ -18,7 +21,7 @@ const item =
 export function AppRail() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Principal" className="flex shrink-0 justify-center gap-1 border-t bg-sidebar p-1 md:flex-col md:justify-start md:border-t-0 md:border-r">
+    <nav aria-label="Principal" className="flex shrink-0 justify-start overflow-auto gap-1 border-t bg-sidebar p-1 md:flex-col md:justify-start md:border-t-0 md:border-r">
       {ITEMS.map(({ href, label, Icon, active }) => (
         <Link key={href} href={href} aria-current={active(pathname) ? "page" : undefined} className={item}>
           <Icon className="size-4" />

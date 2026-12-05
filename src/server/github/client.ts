@@ -141,3 +141,7 @@ export async function send(token: string, method: "POST" | "PUT" | "PATCH", path
 export async function getText(token: string, path: string): Promise<string> {
   return (await request(token, `${API}${path}`)).text();
 }
+
+export async function getJsonAs<T>(token: string, path: string, accept: string): Promise<T> {
+  return (await (await request(token, `${API}${path}`, accept)).json()) as T;
+}
