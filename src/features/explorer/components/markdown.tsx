@@ -20,6 +20,7 @@ export function Markdown({ text, owner, name, branch, folder }: Props) {
     <div className="markdown">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        skipHtml
         urlTransform={resolve}
         components={{
           a: ({ href, children }) => (

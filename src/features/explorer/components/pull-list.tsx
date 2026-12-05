@@ -33,9 +33,9 @@ export function PullList({ id, branch, pulls, closed, now }: { id: number; branc
               <li key={pull.number} className="flex gap-3 px-4 py-2.5">
                 <Icon className={`mt-0.5 size-4 shrink-0 ${color}`} aria-label={label} />
                 <div className="min-w-0">
-                  <a href={pull.url} target="_blank" rel="noreferrer" className="text-sm font-medium hover:text-primary hover:underline">
+                  <Link href={repoHref(id, { tab: "prs", pull: pull.number })} prefetch={false} className="text-sm font-medium hover:text-primary hover:underline">
                     {pull.title}
-                  </a>
+                  </Link>
                   <p className="text-xs break-all text-muted-foreground">
                     #{pull.number} de {pull.author}, {pull.from} → {pull.to}, atualizado {timeAgo(pull.updatedAt, now)}
                   </p>
