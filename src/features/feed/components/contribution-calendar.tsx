@@ -2,6 +2,8 @@
 
 import { Flame } from "lucide-react";
 import { useState } from "react";
+import { useChartTip } from "@/components/hover/chart-tip";
+import { Tip } from "@/components/ui/tip";
 import { Segmented } from "@/components/ui/segmented";
 import { level, streaks } from "../lib/feed";
 import type { Calendar } from "../server/load-feed";
@@ -14,11 +16,25 @@ const describe = (date: string, count: number) => `${count} contribuição(ões)
 
 export function ContributionCalendar({ calendars }: { calendars: Calendar[] }) {
   const [login, setLogin] = useState(calendars[0]?.login);
-  const [hover, setHover] = useState<string | null>(null);
+  const tip = useChartTip();
   const calendar = calendars.find((c) => c.login === login) ?? calendars[0];
   if (!calendar?.days.length) return null;
 
   const { days } = calendar;
+  // Na visão somada, o balão diz quanto veio de cada conta.
+  const split = calendar.login === "Todas" ? calendars.filter((c) => c.login !== "Todas") : [];
+  const detail = (date: string, count: number) => (
+    <div className="grid gap-1">
+      <p className="font-medium">{describe(date, count)}</p>
+      {count > 0 &&
+        split.map((c) => (
+          <p key={c.login} className="flex justify-between gap-4 text-muted-foreground">
+            <span>{c.login}</span>
+            <span className="tabular-nums">{c.days.find((d) => d.date === date)?.count ?? 0}</span>
+          </p>
+        ))}
+    </div>
+  );
   const max = Math.max(...days.map((d) => d.count));
   // A escala vai até o 90º percentil: um dia fora da curva não apaga os outros.
   const busy = days.map((d) => d.count).filter(Boolean).sort((a, b) => a - b);
@@ -41,7 +57,7 @@ export function ContributionCalendar({ calendars }: { calendars: Calendar[] }) {
       </div>
       {/* direction rtl faz a rolagem começar no fim, que é o mais recente */}
       <div className="overflow-x-auto pb-1 [direction:rtl]">
-        <div className="mx-auto flex w-max gap-[3px] [direction:ltr]" role="img" aria-label={`${total} contribuições no último ano, maior dia com ${max}`} onMouseLeave={() => setHover(null)}>
+        <div className="mx-auto flex w-max gap-[3px] [direction:ltr]" role="img" aria-label={`${total} contribuições no último ano, maior dia com ${max}`} onMouseLeave={tip.hide}>
           {weeks.map((week, w) => {
             const first = week.find(Boolean);
             const previous = weeks[w - 1]?.find(Boolean);
@@ -55,8 +71,7 @@ export function ContributionCalendar({ calendars }: { calendars: Calendar[] }) {
                   day ? (
                     <span
                       key={day.date}
-                      title={describe(day.date, day.count)}
-                      onMouseEnter={() => setHover(describe(day.date, day.count))}
+                      onMouseEnter={(e) => tip.show(e.currentTarget, detail(day.date, day.count))}
                       className="size-[11px] rounded-[3px] hover:outline hover:outline-foreground"
                       style={{ background: SHADES[level(day.count, ceiling)] }}
                     />
@@ -70,13 +85,11 @@ export function ContributionCalendar({ calendars }: { calendars: Calendar[] }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span aria-live="polite">
-          {hover ?? (
-            <span className="flex items-center gap-1.5">
-              <Flame className="size-3.5 text-amber-500" /> {current} dia(s) seguidos, recorde de {longest}
-            </span>
-          )}
-        </span>
+        <Tip label="Dias seguidos com pelo menos uma contribuição">
+          <span className="flex items-center gap-1.5">
+            <Flame className="size-3.5 text-amber-500" /> {current} dia(s) seguidos, recorde de {longest}
+          </span>
+        </Tip>
         <span className="flex items-center gap-1">
           Menos
           {SHADES.map((shade) => (
@@ -85,6 +98,7 @@ export function ContributionCalendar({ calendars }: { calendars: Calendar[] }) {
           Mais
         </span>
       </div>
+      {tip.node}
     </section>
   );
 }

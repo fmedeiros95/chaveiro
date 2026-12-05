@@ -1,5 +1,6 @@
 "use client";
 
+import { Tip } from "@/components/ui/tip";
 import { Terminal } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -27,14 +28,15 @@ export function CloneDialog({ githubId, owner, name, accounts, compact }: Props)
 
   return (
     <Dialog>
-      <DialogTrigger
-        render={<Button variant={compact ? "ghost" : "default"} size={compact ? "icon-sm" : "lg"} />}
-        aria-label={compact ? `Clonar ${name}` : undefined}
-        title="Clonar"
-      >
-        <Terminal />
-        {!compact && "Clonar"}
-      </DialogTrigger>
+      <Tip label="Comando de clone ou clonar aqui">
+        <DialogTrigger
+          render={<Button variant={compact ? "ghost" : "default"} size={compact ? "icon-sm" : "lg"} />}
+          aria-label={compact ? `Clonar ${name}` : undefined}
+        >
+          <Terminal />
+          {!compact && "Clonar"}
+        </DialogTrigger>
+      </Tip>
       <DialogContent className="grid-cols-1 sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="break-all pr-6">

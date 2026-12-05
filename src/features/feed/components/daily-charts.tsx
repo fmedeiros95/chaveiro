@@ -1,5 +1,6 @@
 "use client";
 
+import { useChartTip } from "@/components/hover/chart-tip";
 import { useState } from "react";
 import type { DayTotals } from "../lib/feed";
 
@@ -28,12 +29,37 @@ function Chart({ title, readout, legend, days, children }: ChartProps) {
   );
 }
 
+const MAX_LISTED = 4;
+
+/** O que mexeu naquele dia. */
+function DayDetail({ day }: { day: DayTotals }) {
+  const repositories = Object.entries(day.repositories).sort((a, b) => b[1] - a[1]);
+  return (
+    <div className="grid gap-1">
+      <p className="font-medium">
+        {label(day.day)}: {n(day.commits)} commit(s)
+      </p>
+      <p>
+        <span className="text-emerald-500">+{n(day.additions)}</span> <span className="text-destructive">-{n(day.deletions)}</span>
+      </p>
+      {repositories.slice(0, MAX_LISTED).map(([name, count]) => (
+        <p key={name} className="flex justify-between gap-4 text-muted-foreground">
+          <span className="truncate">{name}</span>
+          <span className="tabular-nums">{count}</span>
+        </p>
+      ))}
+      {repositories.length > MAX_LISTED && <p className="text-muted-foreground">e mais {repositories.length - MAX_LISTED}</p>}
+    </div>
+  );
+}
+
 const column = "flex h-full min-w-0 flex-1 flex-col hover:bg-muted/60";
 
 /** Dois gráficos, cada um com seu eixo: contagem de commits e linhas alteradas. */
 export function DailyCharts({ days }: { days: DayTotals[] }) {
   const [commitDay, setCommitDay] = useState<DayTotals | null>(null);
   const [lineDay, setLineDay] = useState<DayTotals | null>(null);
+  const tip = useChartTip();
   const commits = days.reduce((sum, d) => sum + d.commits, 0);
   const added = days.reduce((sum, d) => sum + d.additions, 0);
   const removed = days.reduce((sum, d) => sum + d.deletions, 0);
@@ -45,9 +71,15 @@ export function DailyCharts({ days }: { days: DayTotals[] }) {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <Chart title="Commits por dia" days={days} readout={commitDay ? `${label(commitDay.day)}: ${n(commitDay.commits)} commit(s)` : `${n(commits)} no período, pico de ${n(maxCommits)} num dia`}>
-        <div className="flex h-24 gap-[2px] border-b" onMouseLeave={() => setCommitDay(null)}>
+        <div className="flex h-24 gap-[2px] border-b" onMouseLeave={() => {
+          setCommitDay(null);
+          tip.hide();
+        }}>
           {days.map((d) => (
-            <div key={d.day} className={`${column} justify-end`} title={`${label(d.day)}: ${d.commits} commit(s)`} onMouseEnter={() => setCommitDay(d)}>
+            <div key={d.day} className={`${column} justify-end`} onMouseEnter={(e) => {
+              setCommitDay(d);
+              tip.show(e.currentTarget, <DayDetail day={d} />);
+            }}>
               <span className="rounded-t-[4px] bg-primary" style={{ height: height(d.commits, maxCommits) }} />
             </div>
           ))}
@@ -68,9 +100,15 @@ export function DailyCharts({ days }: { days: DayTotals[] }) {
           </span>
         }
       >
-        <div className="flex h-24 gap-[2px]" onMouseLeave={() => setLineDay(null)}>
+        <div className="flex h-24 gap-[2px]" onMouseLeave={() => {
+          setLineDay(null);
+          tip.hide();
+        }}>
           {days.map((d) => (
-            <div key={d.day} className={column} title={`${label(d.day)}: +${d.additions} e -${d.deletions}`} onMouseEnter={() => setLineDay(d)}>
+            <div key={d.day} className={column} onMouseEnter={(e) => {
+              setLineDay(d);
+              tip.show(e.currentTarget, <DayDetail day={d} />);
+            }}>
               <span className="flex h-1/2 items-end border-b">
                 <span className="w-full rounded-t-[4px] bg-emerald-500" style={{ height: height(Math.sqrt(d.additions), maxLines) }} />
               </span>
@@ -81,6 +119,7 @@ export function DailyCharts({ days }: { days: DayTotals[] }) {
           ))}
         </div>
       </Chart>
+      {tip.node}
     </div>
   );
 }

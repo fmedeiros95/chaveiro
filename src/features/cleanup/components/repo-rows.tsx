@@ -1,5 +1,6 @@
 "use client";
 
+import { RepoHover } from "@/components/hover/repo-hover";
 import Link from "next/link";
 import { LoadMore, useReveal } from "@/components/layout/infinite";
 import { repoHref } from "@/features/explorer/lib/paths";
@@ -12,9 +13,13 @@ export function RepoRows({ repositories, now }: { repositories: Repository[]; no
     <>
       {shown.map((repo) => (
         <li key={repo.githubId} className="flex items-center gap-3 px-4 py-2 text-sm">
-          <Link href={repoHref(repo.githubId)} prefetch={false} className="min-w-0 flex-1 truncate hover:text-primary hover:underline">
-            {repo.owner}/{repo.name}
-          </Link>
+          <span className="min-w-0 flex-1 truncate">
+            <RepoHover id={repo.githubId}>
+              <Link href={repoHref(repo.githubId)} prefetch={false} className="hover:text-primary hover:underline">
+                {repo.owner}/{repo.name}
+              </Link>
+            </RepoHover>
+          </span>
           <span className="text-xs text-muted-foreground">{repo.pushedAt ? timeAgo(repo.pushedAt, now) : "nunca teve push"}</span>
           <a href={`${repo.htmlUrl}/settings`} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">
             Configurar no GitHub
