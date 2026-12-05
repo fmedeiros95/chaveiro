@@ -1,6 +1,7 @@
 import "server-only";
 import type { Page } from "@/components/layout/infinite";
 import { readToken } from "@/features/accounts/server/account-store";
+import { memo } from "@/server/memo";
 import { getJson, GitHubError, graphql, paginate } from "@/server/github/client";
 import { encodePath, imageType, isSha } from "../lib/paths";
 
@@ -32,7 +33,7 @@ const refQuery = (ref?: string) => (ref ? `?ref=${encodeURIComponent(ref)}` : ""
 
 type RawFile = Entry & { content?: string; encoding?: string };
 
-export async function readContent(target: Target, path: string, ref?: string): Promise<Content> {
+async function readContentNow(target: Target, path: string, ref?: string): Promise<Content> {
   const encoded = encodePath(path);
   let data: RawFile | RawFile[];
   try {
@@ -63,12 +64,12 @@ export async function readContent(target: Target, path: string, ref?: string): P
   return { kind: "text", size, text: bytes.toString("utf8") };
 }
 
-export async function listBranches(target: Target): Promise<string[]> {
+async function listBranchesNow(target: Target): Promise<string[]> {
   const { items } = await paginate<{ name: string }>(readToken(target.accountId), `${repoPath(target)}/branches?per_page=100`);
   return items.map((b) => b.name);
 }
 
-export async function defaultBranch(target: Target): Promise<string> {
+async function defaultBranchNow(target: Target): Promise<string> {
   return (await getJson<{ default_branch: string }>(readToken(target.accountId), repoPath(target))).default_branch;
 }
 
@@ -126,7 +127,7 @@ type History = {
 };
 
 /** Último commit de cada item da pasta, numa consulta só em vez de uma por arquivo. */
-export async function lastCommits(target: Target, ref: string, folder: string, paths: string[]): Promise<LastCommits> {
+async function lastCommitsNow(target: Target, ref: string, folder: string, paths: string[]): Promise<LastCommits> {
   const token = readToken(target.accountId);
   const fields = "totalCount nodes { oid messageHeadline committedDate author { name user { login } } }";
   const history = (alias: string, path: string) =>
@@ -190,5 +191,17 @@ export async function listPulls(target: Target, state: "open" | "closed", page =
   return { items, hasMore: pulls.length === PER_PAGE };
 }
 
-export const listLanguages = (target: Target) =>
+const listLanguagesNow = (target: Target) =>
   getJson<Record<string, number>>(readToken(target.accountId), `${repoPath(target)}/languages`);
+
+// Mesma pasta ou mesma lista pedida em menos de um minuto não volta ao GitHub.
+const keyOf = (name: string, { accountId, owner, name: repo }: Target, ...rest: unknown[]) =>
+  JSON.stringify([name, accountId, owner, repo, ...rest]);
+
+export const readContent = (target: Target, path: string, ref?: string) =>
+  memo(keyOf("content", target, path, ref), () => readContentNow(target, path, ref));
+export const listBranches = (target: Target) => memo(keyOf("branches", target), () => listBranchesNow(target));
+export const defaultBranch = (target: Target) => memo(keyOf("default", target), () => defaultBranchNow(target));
+export const lastCommits = (target: Target, ref: string, folder: string, paths: string[]) =>
+  memo(keyOf("last", target, ref, folder, paths), () => lastCommitsNow(target, ref, folder, paths));
+export const listLanguages = (target: Target) => memo(keyOf("languages", target), () => listLanguagesNow(target));

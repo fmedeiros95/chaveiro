@@ -19,7 +19,9 @@ type Section = Omit<Inbox["sections"][number], "items"> & { items: LinkedItem[] 
 const ICONS: Record<string, React.ReactNode> = { review: <Eye />, mine: <GitPullRequest />, issues: <CircleDot /> };
 const TONES: Record<string, string> = { review: "text-amber-500", mine: "text-emerald-500", issues: "text-primary" };
 
-export function InboxView({ sections, errors, now }: { sections: Section[]; errors: string[]; now: number }) {
+type Props = { sections: Section[]; errors: string[]; now: number; children?: React.ReactNode };
+
+export function InboxView({ sections, errors, now, children }: Props) {
   // Começa pelo que pede ação de você.
   const [selected, setSelected] = useState((sections.find((s) => s.items.length) ?? sections[0]).key);
   const [query, setQuery] = useState("");
@@ -34,7 +36,9 @@ export function InboxView({ sections, errors, now }: { sections: Section[]; erro
 
   return (
     <main className="mx-auto grid w-full max-w-5xl grid-cols-1 content-start gap-4 px-4 py-6">
-      <PageHeader icon={<InboxIcon />} title="Pendências" description={`${total} itens abertos esperando por alguém`} />
+      <PageHeader icon={<InboxIcon />} title="Pendências" description={`${total} itens abertos esperando por alguém`}>
+        {children}
+      </PageHeader>
       {errors.map((error) => (
         <p key={error} role="alert" className="rounded-lg border border-destructive/40 px-3 py-2 text-sm text-destructive">
           {error}

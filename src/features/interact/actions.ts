@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { expire } from "@/server/cache";
+import { clearMemo } from "@/server/memo";
 import { type ActionResult, toActionResult } from "@/lib/action-result";
 import { addComment, mergePull, rerunFailedJobs, setIssueState, submitReview, type Who } from "./server/write";
 
@@ -13,6 +15,8 @@ const sha = z.string().regex(/^[0-9a-f]{40}$/);
 
 async function act(githubId: number, work: () => Promise<void>): Promise<ActionResult> {
   const result = await toActionResult(work);
+  expire("inbox");
+  clearMemo();
   revalidatePath(`/repo/${Number(githubId)}`);
   return result;
 }
