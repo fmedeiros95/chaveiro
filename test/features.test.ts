@@ -6,17 +6,19 @@ import { timeAgo } from "@/lib/format";
 
 const repo = { owner: "acme", name: "api" };
 
+const target = { ...repo, sshHost: "github-trabalho", credentialHelper: "!'node' '/x/h.mjs' 'ana'" };
+
 describe("clone", () => {
-  it("monta os comandos e usa o host SSH da conta", () => {
-    expect(cloneCommand(repo, "ssh", "github-trabalho")).toBe("git clone git@github-trabalho:acme/api.git");
-    expect(cloneCommand(repo, "https", "x")).toBe("git clone https://github.com/acme/api.git");
-    expect(cloneCommand(repo, "gh", "x")).toBe("gh repo clone acme/api");
+  it("monta os comandos com a autenticação da conta", () => {
+    expect(cloneCommand(target, "ssh")).toBe("git clone git@github-trabalho:acme/api.git");
+    expect(cloneCommand(target, "gh")).toBe("gh repo clone acme/api");
+    expect(cloneCommand(target, "token")).toBe(
+      "git clone -c credential.helper= -c 'credential.helper=!'\\''node'\\'' '\\''/x/h.mjs'\\'' '\\''ana'\\''' https://github.com/acme/api.git",
+    );
   });
 
   it("script separa por dono e pula o que existe", () => {
-    expect(cloneScript([{ ...repo, sshHost: "github.com" }], "ssh")).toBe(
-      "[ -d acme/api ] || git clone git@github.com:acme/api.git acme/api",
-    );
+    expect(cloneScript([target], "ssh")).toBe("[ -d acme/api ] || git clone git@github-trabalho:acme/api.git acme/api");
   });
 
   it("recusa host que injetaria comando", () => {

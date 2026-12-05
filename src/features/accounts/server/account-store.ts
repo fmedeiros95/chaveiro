@@ -1,4 +1,5 @@
 import "server-only";
+import { installCredentialHelper } from "@/features/clone/server/credential-helper";
 import { decrypt, encrypt } from "@/server/crypto";
 import { db } from "@/server/db";
 import type { Account } from "../types";
@@ -10,8 +11,13 @@ export function listAccounts(): Account[] {
        FROM accounts ORDER BY id`,
     )
     .all();
+  const helper = installCredentialHelper();
   // node:sqlite devolve objetos sem protótipo, que não podem ir para Client Components.
-  return rows.map((row) => ({ ...row }) as Account);
+  return rows.map((row) => {
+    const account = { ...row } as Omit<Account, "credentialHelper">;
+    // Pelo login, não pelo id: o SQLite pode reaproveitar o id de uma conta removida.
+    return { ...account, credentialHelper: `${helper} ${account.login}` };
+  });
 }
 
 export function saveAccount(input: { login: string; avatarUrl: string; token: string; warning: string | null }): number {
