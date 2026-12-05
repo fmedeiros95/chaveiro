@@ -30,6 +30,10 @@ Abra http://localhost:3000, adicione uma conta e cole um token *classic* com os 
 - **Meus clones:** alterações, commits a enviar e a baixar, pull (somente fast-forward) e abrir no VS Code.
 - **Pendências:** revisões pedidas, seus pull requests e issues atribuídas.
 
+- **Código:** buscar dentro dos repositórios de um dono (branch padrão, limite de 10 buscas por minuto).
+- **Atividade:** commits dos últimos dias, com resumo para copiar.
+- **Faxina:** repositórios parados, forks esquecidos e clones com trabalho não enviado.
+
 ## Como aplicativo
 
 ```bash
