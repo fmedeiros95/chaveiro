@@ -52,6 +52,7 @@ const MIGRATIONS = [
   ALTER TABLE accounts ADD COLUMN token_expires_at TEXT;
   CREATE TABLE seen_events (key TEXT PRIMARY KEY);
   `,
+  "CREATE TABLE cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, saved_at INTEGER NOT NULL)",
 ];
 
 let connection: DatabaseSync | undefined;

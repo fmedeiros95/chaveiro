@@ -1,5 +1,7 @@
 import "server-only";
 import { listAccounts } from "@/features/accounts/server/account-store";
+import { refreshCalendars, refreshFeed } from "@/features/feed/server/load-feed";
+import { refreshInbox } from "@/features/inbox/server/inbox";
 import { notificationsOn, syncMinutes, writeSetting } from "@/features/settings/server/settings-store";
 import { syncAccount } from "@/features/sync/server/sync-account";
 import { db } from "@/server/db";
@@ -29,6 +31,8 @@ async function cycle(): Promise<void> {
   for (const account of listAccounts()) {
     await syncAccount(account.id).catch((error) => console.error(`Sincronização de ${account.login}:`, error));
   }
+  // Deixa feed e pendências prontos antes de alguém abrir.
+  await Promise.allSettled([refreshFeed(14), refreshCalendars(), refreshInbox()]);
   const events = await collectNewEvents();
   writeSetting("last_auto_finished", new Date().toISOString());
   if (!notificationsOn() || events.length === 0) return;

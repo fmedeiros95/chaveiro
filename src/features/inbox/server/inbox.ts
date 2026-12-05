@@ -1,5 +1,7 @@
 import "server-only";
 import { listAccounts, readToken } from "@/features/accounts/server/account-store";
+import { mapLimit } from "@/features/local/server/git";
+import { refresh, swr } from "@/server/cache";
 import { getJson } from "@/server/github/client";
 
 export const SECTIONS = [
@@ -33,42 +35,52 @@ type Found = {
   }[];
 };
 
-export async function loadInbox(): Promise<Inbox> {
+async function buildInbox(): Promise<Inbox> {
   const accounts = listAccounts();
   const errors = new Set<string>();
-  const sections: Inbox["sections"] = [];
+  // Três buscas por vez: rápido sem virar rajada na cota curta da busca.
+  const jobs = SECTIONS.flatMap((section) => accounts.map((account) => ({ section, account })));
+  const results = await mapLimit(jobs, 3, async ({ section, account }) => {
+    try {
+      const q = encodeURIComponent(`is:open archived:false ${section.query(account.login)}`);
+      const found = await getJson<Found>(readToken(account.id), `/search/issues?q=${q}&sort=updated&per_page=50`);
+      return { key: section.key, account, found };
+    } catch (error) {
+      errors.add(`${account.login}: ${(error as Error).message}`);
+      return null;
+    }
+  });
+  if (jobs.length > 0 && results.every((r) => r === null)) throw new Error([...errors][0]);
 
-  // Em série: a busca do GitHub tem cota curta e não gosta de rajadas.
-  for (const { key, title, query } of SECTIONS) {
+  const sections = SECTIONS.map(({ key, title }) => {
     const items = new Map<string, Item>();
     let total = 0;
-    for (const account of accounts) {
-      try {
-        const q = encodeURIComponent(`is:open archived:false ${query(account.login)}`);
-        const found = await getJson<Found>(readToken(account.id), `/search/issues?q=${q}&sort=updated&per_page=50`);
-        total += Math.max(0, found.total_count - found.items.length);
-        for (const raw of found.items) {
-          const existing = items.get(raw.html_url);
-          if (existing) existing.accounts.push(account.login);
-          else {
-            items.set(raw.html_url, {
-              url: raw.html_url,
-              title: raw.title,
-              number: raw.number,
-              repository: raw.repository_url.split("/repos/")[1] ?? "",
-              author: raw.user?.login ?? "?",
-              updatedAt: raw.updated_at,
-              draft: Boolean(raw.draft),
-              accounts: [account.login],
-            });
-          }
+    for (const result of results) {
+      if (result?.key !== key) continue;
+      const { account, found } = result;
+      total += Math.max(0, found.total_count - found.items.length);
+      for (const raw of found.items) {
+        const existing = items.get(raw.html_url);
+        if (existing) existing.accounts.push(account.login);
+        else {
+          items.set(raw.html_url, {
+            url: raw.html_url,
+            title: raw.title,
+            number: raw.number,
+            repository: raw.repository_url.split("/repos/")[1] ?? "",
+            author: raw.user?.login ?? "?",
+            updatedAt: raw.updated_at,
+            draft: Boolean(raw.draft),
+            accounts: [account.login],
+          });
         }
-      } catch (error) {
-        errors.add(`${account.login}: ${(error as Error).message}`);
       }
     }
     const list = [...items.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-    sections.push({ key, title, total: total + list.length, items: list });
-  }
+    return { key, title, total: total + list.length, items: list };
+  });
   return { sections, errors: [...errors] };
 }
+
+export const loadInbox = () => swr("inbox", 3 * 60_000, buildInbox);
+export const refreshInbox = () => refresh("inbox", buildInbox);

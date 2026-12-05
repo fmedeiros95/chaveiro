@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/layout/empty-state";
+import { Freshness } from "@/components/layout/freshness";
 import { LinkPending } from "@/components/layout/link-pending";
 import { PageHeader } from "@/components/layout/page-header";
 import { Bone, DataSkeleton } from "@/components/layout/skeleton";
@@ -12,12 +13,11 @@ import { repoHref } from "@/features/explorer/lib/paths";
 import { ContributionCalendar } from "@/features/feed/components/contribution-calendar";
 import { DailyCharts } from "@/features/feed/components/daily-charts";
 import { FeedList } from "@/features/feed/components/feed-list";
-import { RefreshButton } from "@/features/feed/components/refresh-button";
+import { refreshFeedAction } from "@/features/feed/actions";
 import { dailyTotals } from "@/features/feed/lib/feed";
 import { loadCalendars, loadFeed } from "@/features/feed/server/load-feed";
 import { mergeByRepository } from "@/features/repositories/lib/catalog";
 import { listRepositoryRecords } from "@/features/repositories/server/repository-store";
-import { timeAgo } from "@/lib/format";
 
 const PERIODS = [
   { days: 7, label: "7 dias" },
@@ -60,7 +60,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </Link>
           ))}
         </nav>
-        <RefreshButton />
       </PageHeader>
       {broken.length > 0 && (
         <details className="rounded-xl border border-destructive/40 bg-destructive/5">
@@ -89,19 +88,23 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 }
 
 async function Calendar() {
-  return <ContributionCalendar calendars={await loadCalendars()} />;
+  // Se vier velho, o aviso do feed logo abaixo recarrega a página, calendário junto.
+  return <ContributionCalendar calendars={(await loadCalendars()).value} />;
 }
 
 async function Activity({ days, logins }: { days: number; logins: string[] }) {
-  const feed = await loadFeed(days);
+  const { value: feed, savedAt, refreshing } = await loadFeed(days);
   // eslint-disable-next-line react-hooks/purity -- renderizado uma vez por requisição, no servidor
   const now = Date.now();
   return (
     <>
+      <div className="flex justify-end">
+        <Freshness savedAt={savedAt} refreshing={refreshing} now={now} action={refreshFeedAction.bind(null, days)} />
+      </div>
       <DailyCharts days={dailyTotals(feed.items, days, now)} />
       <FeedList items={feed.items} logins={logins} now={now} />
       <p className="text-xs text-muted-foreground">
-        Atualizado {timeAgo(new Date(feed.loadedAt).toISOString(), now)}. Commits da branch padrão.
+        Commits da branch padrão.
         {feed.skipped > 0 && ` ${feed.skipped} repositório(s) menos recentes ficaram de fora.`}
         {feed.failed > 0 && ` ${feed.failed} não responderam.`}
       </p>

@@ -1,12 +1,15 @@
 import { connection } from "next/server";
+import { Freshness } from "@/components/layout/freshness";
 import { repoHref } from "@/features/explorer/lib/paths";
+import { refreshInboxAction } from "@/features/inbox/actions";
 import { InboxView } from "@/features/inbox/components/inbox-view";
 import { loadInbox } from "@/features/inbox/server/inbox";
 import { listRepositoryRecords } from "@/features/repositories/server/repository-store";
 
 export default async function InboxPage() {
   await connection();
-  const { sections, errors } = await loadInbox();
+  const { value, savedAt, refreshing } = await loadInbox();
+  const { sections, errors } = value;
   const ids = new Map(listRepositoryRecords().map((r) => [`${r.owner}/${r.name}`.toLowerCase(), r.githubId]));
   // eslint-disable-next-line react-hooks/purity -- renderizado uma vez por requisição, no servidor
   const now = Date.now();
@@ -20,5 +23,9 @@ export default async function InboxPage() {
     }),
   }));
 
-  return <InboxView sections={linked} errors={errors} now={now} />;
+  return (
+    <InboxView sections={linked} errors={errors} now={now}>
+      <Freshness savedAt={savedAt} refreshing={refreshing} now={now} action={refreshInboxAction} />
+    </InboxView>
+  );
 }

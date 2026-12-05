@@ -20,7 +20,7 @@ fi
 NODE=$(readlink -f "$(command -v node)")
 cd "$ROOT"
 pnpm install --frozen-lockfile
-pnpm build
+CHAVEIRO_DIST_DIR=.next-app pnpm build
 
 mkdir -p "$(dirname "$UNIT")" "$(dirname "$DESKTOP")" "$(dirname "$ICON")"
 cp "$ROOT/assets/chaveiro.svg" "$ICON"
@@ -33,6 +33,7 @@ Description=Chaveiro (contas do GitHub, somente local)
 WorkingDirectory=$ROOT
 ExecStart="$NODE" "$ROOT/node_modules/next/dist/bin/next" start -H 127.0.0.1 -p 4317
 Environment=NODE_ENV=production
+Environment=CHAVEIRO_DIST_DIR=.next-app
 Restart=on-failure
 
 [Install]

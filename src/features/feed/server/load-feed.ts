@@ -1,32 +1,21 @@
 import "server-only";
 import { listAccounts, readToken } from "@/features/accounts/server/account-store";
+import { mapLimit } from "@/features/local/server/git";
 import { mergeByRepository } from "@/features/repositories/lib/catalog";
 import { listRepositoryRecords } from "@/features/repositories/server/repository-store";
 import type { Repository } from "@/features/repositories/types";
+import { refresh, swr } from "@/server/cache";
 import { graphql } from "@/server/github/client";
 import { mergeCalendars, toFeedItems, type ContributionDay, type FeedItem, type RawRepo } from "../lib/feed";
 
 const MAX_REPOS = 60;
-const BATCH = 8;
-const CACHE_MS = 5 * 60_000;
+// Blocos pequenos e quatro por vez: um repositório pesado não segura os outros.
+const BATCH = 5;
+const PARALLEL = 4;
+const FRESH_MS = 5 * 60_000;
 
 export type Feed = { items: FeedItem[]; skipped: number; failed: number; loadedAt: number };
 export type Calendar = { login: string; days: ContributionDay[] };
-
-// Montar o feed custa várias consultas: guarda por alguns minutos na memória.
-const cache = globalThis as typeof globalThis & { chaveiroCache?: Map<string, { at: number; value: Promise<unknown> }> };
-
-function cached<T>(key: string, work: () => Promise<T>): Promise<T> {
-  const store = (cache.chaveiroCache ??= new Map());
-  const hit = store.get(key);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.value as Promise<T>;
-  const value = work();
-  store.set(key, { at: Date.now(), value });
-  value.catch(() => store.delete(key));
-  return value;
-}
-
-export const clearFeedCache = () => cache.chaveiroCache?.clear();
 
 const repoQuery = (alias: string, repo: Repository, since: string) =>
   `${alias}: repository(owner: ${JSON.stringify(repo.owner)}, name: ${JSON.stringify(repo.name)}) {
@@ -44,33 +33,38 @@ async function buildFeed(days: number): Promise<Feed> {
   const active = mergeByRepository(listRepositoryRecords()).filter((r) => !r.archived && (r.pushedAt ?? "") >= floor);
   const chosen = active.slice(0, MAX_REPOS);
 
-  const byAccount = Map.groupBy(chosen, (repo) => repo.access[0].accountId);
+  const batches = [...Map.groupBy(chosen, (repo) => repo.access[0].accountId)].flatMap(([accountId, repositories]) =>
+    Array.from({ length: Math.ceil(repositories.length / BATCH) }, (_, i) => ({
+      accountId,
+      batch: repositories.slice(i * BATCH, (i + 1) * BATCH),
+    })),
+  );
   const items: FeedItem[] = [];
   let failed = 0;
-  for (const [accountId, repositories] of byAccount) {
-    for (let start = 0; start < repositories.length; start += BATCH) {
-      const batch = repositories.slice(start, start + BATCH);
-      try {
-        const data = await graphql<Record<string, RawRepo | null>>(
-          readToken(accountId),
-          `query { ${batch.map((repo, i) => repoQuery(`r${i}`, repo, since)).join("\n")} }`,
-        );
-        batch.forEach((repo, i) => {
-          const raw = data[`r${i}`];
-          if (!raw) failed += 1;
-          else items.push(...toFeedItems(raw, { githubId: repo.githubId, fullName: `${repo.owner}/${repo.name}` }, since));
-        });
-      } catch (error) {
-        console.error("Feed:", error);
-        failed += batch.length;
-      }
+  await mapLimit(batches, PARALLEL, async ({ accountId, batch }) => {
+    try {
+      const data = await graphql<Record<string, RawRepo | null>>(
+        readToken(accountId),
+        `query { ${batch.map((repo, i) => repoQuery(`r${i}`, repo, since)).join("\n")} }`,
+      );
+      batch.forEach((repo, i) => {
+        const raw = data[`r${i}`];
+        if (!raw) failed += 1;
+        else items.push(...toFeedItems(raw, { githubId: repo.githubId, fullName: `${repo.owner}/${repo.name}` }, since));
+      });
+    } catch (error) {
+      console.error("Feed:", error);
+      failed += batch.length;
     }
-  }
+  });
+  // Nada respondeu: melhor manter o que já estava salvo do que gravar um feed vazio.
+  if (chosen.length > 0 && failed === chosen.length) throw new Error("O GitHub não respondeu ao montar o feed.");
   items.sort((a, b) => b.date.localeCompare(a.date));
   return { items, failed, skipped: active.length - chosen.length, loadedAt: now };
 }
 
-export const loadFeed = (days: number) => cached(`feed:${days}`, () => buildFeed(days));
+export const loadFeed = (days: number) => swr(`feed:${days}`, FRESH_MS, () => buildFeed(days));
+export const refreshFeed = (days: number) => refresh(`feed:${days}`, () => buildFeed(days));
 
 async function buildCalendars(): Promise<Calendar[]> {
   const results = await Promise.all(
@@ -92,7 +86,9 @@ async function buildCalendars(): Promise<Calendar[]> {
     }),
   );
   const calendars = results.filter((c): c is Calendar => c !== null);
+  if (calendars.length === 0 && results.length > 0) throw new Error("O GitHub não respondeu as contribuições.");
   return calendars.length > 1 ? [{ login: "Todas", days: mergeCalendars(calendars.map((c) => c.days)) }, ...calendars] : calendars;
 }
 
-export const loadCalendars = () => cached("calendars", buildCalendars);
+export const loadCalendars = () => swr("calendars", 30 * 60_000, buildCalendars);
+export const refreshCalendars = () => refresh("calendars", buildCalendars);
