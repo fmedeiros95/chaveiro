@@ -1,7 +1,7 @@
 import "server-only";
 import { readToken } from "@/features/accounts/server/account-store";
-import { getJson, GitHubError } from "@/server/github/client";
-import { encodePath, imageType } from "../lib/paths";
+import { getJson, GitHubError, graphql, paginate } from "@/server/github/client";
+import { encodePath, imageType, isSha } from "../lib/paths";
 
 type Target = { accountId: number; owner: string; name: string };
 
@@ -11,7 +11,20 @@ export type Content =
   | { kind: "text"; text: string; size: number }
   | { kind: "image"; src: string; size: number }
   | { kind: "unsupported"; size: number; reason: string };
-export type Commit = { sha: string; message: string; author: string; date: string; url: string };
+export type Commit = { sha: string; message: string; author: string; login: string | null; date: string };
+export type ChangedFile = { filename: string; previous?: string; status: string; additions: number; deletions: number; patch?: string };
+export type CommitDetail = Commit & {
+  body: string;
+  verified: boolean;
+  parents: string[];
+  additions: number;
+  deletions: number;
+  files: ChangedFile[];
+  url: string;
+};
+export type PullRequest = { number: number; title: string; author: string; url: string; updatedAt: string; draft: boolean; merged: boolean; from: string; to: string };
+export type LastCommits = { folder: (Commit & { total: number }) | null; byPath: Map<string, Commit> };
+export const COMMITS_PER_PAGE = 30;
 
 const repoPath = ({ owner, name }: Target) => `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
 const refQuery = (ref?: string) => (ref ? `?ref=${encodeURIComponent(ref)}` : "");
@@ -50,38 +63,129 @@ export async function readContent(target: Target, path: string, ref?: string): P
 }
 
 export async function listBranches(target: Target): Promise<string[]> {
-  const branches = await getJson<{ name: string }[]>(
-    readToken(target.accountId),
-    `${repoPath(target)}/branches?per_page=100`,
-  );
-  return branches.map((b) => b.name);
+  const { items } = await paginate<{ name: string }>(readToken(target.accountId), `${repoPath(target)}/branches?per_page=100`);
+  return items.map((b) => b.name);
 }
 
 export async function defaultBranch(target: Target): Promise<string> {
   return (await getJson<{ default_branch: string }>(readToken(target.accountId), repoPath(target))).default_branch;
 }
 
-export async function listCommits(target: Target, ref: string): Promise<Commit[]> {
-  type Raw = {
-    sha: string;
-    html_url: string;
-    author: { login: string } | null;
-    commit: { message: string; author: { name: string; date: string } };
-  };
+type RawCommit = {
+  sha: string;
+  html_url: string;
+  author: { login: string } | null;
+  commit: { message: string; author: { name: string; date: string }; verification?: { verified: boolean } };
+};
+
+const toCommit = (c: RawCommit): Commit => ({
+  sha: c.sha,
+  message: c.commit.message.split("\n")[0],
+  author: c.author?.login ?? c.commit.author.name,
+  login: c.author?.login ?? null,
+  date: c.commit.author.date,
+});
+
+export async function listCommits(target: Target, ref: string, options: { path?: string; page?: number } = {}): Promise<Commit[]> {
+  const query = new URLSearchParams({ per_page: String(COMMITS_PER_PAGE), sha: ref, page: String(options.page ?? 1) });
+  if (options.path) query.set("path", options.path);
   try {
-    const commits = await getJson<Raw[]>(
-      readToken(target.accountId),
-      `${repoPath(target)}/commits?per_page=30&sha=${encodeURIComponent(ref)}`,
-    );
-    return commits.map((c) => ({
-      sha: c.sha,
-      url: c.html_url,
-      message: c.commit.message.split("\n")[0],
-      author: c.author?.login ?? c.commit.author.name,
-      date: c.commit.author.date,
-    }));
+    return (await getJson<RawCommit[]>(readToken(target.accountId), `${repoPath(target)}/commits?${query}`)).map(toCommit);
   } catch (error) {
     if (error instanceof GitHubError && error.status === 409) return [];
     throw error;
   }
 }
+
+export async function readCommit(target: Target, sha: string): Promise<CommitDetail> {
+  if (!isSha(sha)) throw new GitHubError("Esse commit não existe.", 404);
+  const raw = await getJson<
+    RawCommit & {
+      parents: { sha: string }[];
+      stats: { additions: number; deletions: number };
+      files?: (Omit<ChangedFile, "previous"> & { previous_filename?: string })[];
+    }
+  >(readToken(target.accountId), `${repoPath(target)}/commits/${sha}`);
+  return {
+    ...toCommit(raw),
+    body: raw.commit.message.split("\n").slice(1).join("\n").trim(),
+    verified: raw.commit.verification?.verified ?? false,
+    parents: raw.parents.map((p) => p.sha),
+    additions: raw.stats.additions,
+    deletions: raw.stats.deletions,
+    files: (raw.files ?? []).map(({ previous_filename, ...file }) => ({ ...file, previous: previous_filename })),
+    url: raw.html_url,
+  };
+}
+
+type History = {
+  totalCount: number;
+  nodes: { oid: string; messageHeadline: string; committedDate: string; author: { name: string; user: { login: string } | null } }[];
+};
+
+/** Último commit de cada item da pasta, numa consulta só em vez de uma por arquivo. */
+export async function lastCommits(target: Target, ref: string, folder: string, paths: string[]): Promise<LastCommits> {
+  const token = readToken(target.accountId);
+  const fields = "totalCount nodes { oid messageHeadline committedDate author { name user { login } } }";
+  const history = (alias: string, path: string) =>
+    `${alias}: history(first: 1${path ? `, path: ${JSON.stringify(path)}` : ""}) { ${fields} }`;
+  const query = (aliases: string[]) =>
+    `query { repository(owner: ${JSON.stringify(target.owner)}, name: ${JSON.stringify(target.name)}) { object(expression: ${JSON.stringify(ref)}) { ... on Commit { ${aliases.join(" ")} } } } }`;
+  type Data = { repository: { object: Record<string, History> | null } | null };
+
+  const toLast = (h?: History): Commit | null => {
+    const node = h?.nodes[0];
+    if (!node) return null;
+    const login = node.author.user?.login ?? null;
+    return { sha: node.oid, message: node.messageHeadline, date: node.committedDate, author: login ?? node.author.name, login };
+  };
+
+  const result: LastCommits = { folder: null, byPath: new Map() };
+  const BATCH = 40;
+  for (let start = 0; start === 0 || start < paths.length; start += BATCH) {
+    const batch = paths.slice(start, start + BATCH);
+    const aliases = batch.map((path, i) => history(`p${i}`, path));
+    if (start === 0) aliases.push(history("folder", folder));
+    const object = (await graphql<Data>(token, query(aliases))).repository?.object;
+    if (!object) break;
+    const own = toLast(object.folder);
+    if (own) result.folder = { ...own, total: object.folder.totalCount };
+    batch.forEach((path, i) => {
+      const commit = toLast(object[`p${i}`]);
+      if (commit) result.byPath.set(path, commit);
+    });
+  }
+  return result;
+}
+
+export async function listPulls(target: Target, state: "open" | "closed"): Promise<PullRequest[]> {
+  type Raw = {
+    number: number;
+    title: string;
+    user: { login: string } | null;
+    html_url: string;
+    updated_at: string;
+    draft?: boolean;
+    merged_at: string | null;
+    head: { ref: string };
+    base: { ref: string };
+  };
+  const pulls = await getJson<Raw[]>(
+    readToken(target.accountId),
+    `${repoPath(target)}/pulls?state=${state}&sort=updated&direction=desc&per_page=30`,
+  );
+  return pulls.map((p) => ({
+    number: p.number,
+    title: p.title,
+    author: p.user?.login ?? "?",
+    url: p.html_url,
+    updatedAt: p.updated_at,
+    draft: Boolean(p.draft),
+    merged: Boolean(p.merged_at),
+    from: p.head.ref,
+    to: p.base.ref,
+  }));
+}
+
+export const listLanguages = (target: Target) =>
+  getJson<Record<string, number>>(readToken(target.accountId), `${repoPath(target)}/languages`);

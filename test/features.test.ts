@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_VIEW, readView, writeView } from "@/features/repositories/lib/url-filters";
 import { cloneCommand, cloneScript, SSH_HOST_PATTERN } from "@/features/clone/lib/commands";
-import { encodePath, repoHref } from "@/features/explorer/lib/paths";
+import { encodePath, isSha, parsePatch, repoHref } from "@/features/explorer/lib/paths";
 import { timeAgo } from "@/lib/format";
 
 const repo = { owner: "acme", name: "api" };
@@ -46,5 +46,14 @@ describe("filtros na URL", () => {
     expect(writeView(view)).toBe("/?q=api&conta=2&dono=acme");
     expect(readView(new URLSearchParams("q=api&conta=2&dono=acme"))).toEqual(view);
     expect(writeView(EMPTY_VIEW)).toBe("/");
+  });
+});
+
+describe("detalhe de commit", () => {
+  it("classifica as linhas do diff e valida o sha", () => {
+    expect(parsePatch("@@ -1 +1 @@\n-a\n+b\n c").map((l) => l.kind)).toEqual(["hunk", "del", "add", "context"]);
+    expect(["abc1234", "../x", "main"].map(isSha)).toEqual([true, false, false]);
+    expect(repoHref(7, { commit: "abc1234" })).toBe("/repo/7?commit=abc1234");
+    expect(repoHref(7, { tab: "commits", page: 2 })).toBe("/repo/7?aba=commits&pagina=2");
   });
 });
