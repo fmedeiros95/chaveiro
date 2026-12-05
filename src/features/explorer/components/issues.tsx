@@ -1,75 +1,11 @@
-import { CircleCheck, CircleDot, ExternalLink, MessageSquare } from "lucide-react";
-import Link from "next/link";
-import { LinkPending } from "@/components/layout/link-pending";
+import { ExternalLink } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { IssueActions } from "@/features/interact/components/issue-actions";
 import { actingAccounts } from "@/features/interact/server/accounts";
 import { timeAgo } from "@/lib/format";
-import { repoHref } from "../lib/paths";
-import { listComments, readIssue, type Issue } from "../server/issues";
-import { Empty, panel } from "./panel";
+import { listComments, readIssue } from "../server/issues";
+import { Labels, StateIcon } from "./issue-parts";
 import { Comment } from "./timeline";
-
-const filter = "flex items-center gap-1 rounded-md px-3 py-1 text-xs font-medium text-muted-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
-
-function Labels({ labels }: { labels: Issue["labels"] }) {
-  return labels.map((label) => (
-    <span key={label.name} className="rounded-full border px-2 text-[0.6875rem]" style={{ borderColor: `#${label.color}`, background: `#${label.color}26` }}>
-      {label.name}
-    </span>
-  ));
-}
-
-const StateIcon = ({ state }: { state: Issue["state"] }) =>
-  state === "open" ? (
-    <CircleDot className="size-4 shrink-0 text-emerald-500" aria-label="aberta" />
-  ) : (
-    <CircleCheck className="size-4 shrink-0 text-primary" aria-label="fechada" />
-  );
-
-export function IssueList({ id, issues, closed, now }: { id: number; issues: Issue[]; closed: boolean; now: number }) {
-  return (
-    <div className="grid grid-cols-1 gap-3">
-      <nav aria-label="Estado" className="flex gap-1">
-        <Link href={repoHref(id, { tab: "issues" })} aria-current={closed ? undefined : "page"} className={filter}>
-          Abertas <LinkPending />
-        </Link>
-        <Link href={repoHref(id, { tab: "issues", state: "closed" })} aria-current={closed ? "page" : undefined} className={filter}>
-          Fechadas <LinkPending />
-        </Link>
-      </nav>
-      {issues.length === 0 ? (
-        <Empty>Nenhuma issue {closed ? "fechada" : "aberta"}.</Empty>
-      ) : (
-        <ul className={`divide-y ${panel}`}>
-          {issues.map((issue) => (
-            <li key={issue.number} className="flex gap-3 px-4 py-2.5 hover:bg-muted/50">
-              <span className="mt-0.5">
-                <StateIcon state={issue.state} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 text-sm">
-                  <Link href={repoHref(id, { tab: "issues", issue: issue.number })} prefetch={false} className="font-medium break-words hover:text-primary hover:underline">
-                    {issue.title} <span className="inline-block align-middle"><LinkPending /></span>
-                  </Link>
-                  <Labels labels={issue.labels} />
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  #{issue.number} de {issue.author}, atualizada {timeAgo(issue.updatedAt, now)}
-                </p>
-              </div>
-              {issue.comments > 0 && (
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <MessageSquare className="size-3.5" /> {issue.comments}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 type Props = { id: number; target: { accountId: number; owner: string; name: string }; number: number; now: number };
 

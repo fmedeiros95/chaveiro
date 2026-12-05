@@ -1,4 +1,5 @@
 import "server-only";
+import type { Page } from "@/components/layout/infinite";
 import { readToken } from "@/features/accounts/server/account-store";
 import { getJson, paginate } from "@/server/github/client";
 
@@ -44,10 +45,10 @@ const toIssue = (r: Raw): Issue => ({
   url: r.html_url,
 });
 
-export async function listIssues(target: Target, state: "open" | "closed"): Promise<Issue[]> {
-  const raw = await getJson<Raw[]>(readToken(target.accountId), `${base(target)}/issues?state=${state}&sort=updated&per_page=50`);
-  // Esse endpoint do GitHub mistura pull requests com issues.
-  return raw.filter((r) => !r.pull_request).map(toIssue);
+export async function listIssues(target: Target, state: "open" | "closed", page = 1): Promise<Page<Issue>> {
+  const raw = await getJson<Raw[]>(readToken(target.accountId), `${base(target)}/issues?state=${state}&sort=updated&per_page=50&page=${page}`);
+  // Esse endpoint do GitHub mistura pull requests com issues: a página pode vir vazia e ainda haver mais.
+  return { items: raw.filter((r) => !r.pull_request).map(toIssue), hasMore: raw.length === 50 };
 }
 
 export const readIssue = async (target: Target, number: number) =>

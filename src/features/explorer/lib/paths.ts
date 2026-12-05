@@ -9,7 +9,7 @@ export const encodePath = (path: string) => toSegments(path).map(encodeURICompon
 
 export type RepoTab = "commits" | "prs" | "issues" | "actions";
 
-type RepoLink = { path?: string; ref?: string; tab?: RepoTab; commit?: string; page?: number; state?: "closed"; pull?: number; view?: "arquivos"; issue?: number; run?: number };
+type RepoLink = { path?: string; ref?: string; tab?: RepoTab; commit?: string; state?: "closed"; pull?: number; view?: "arquivos"; issue?: number; run?: number };
 
 export function repoHref(id: number, options: RepoLink = {}): string {
   const query = new URLSearchParams();
@@ -17,7 +17,6 @@ export function repoHref(id: number, options: RepoLink = {}): string {
   if (options.ref) query.set("ref", options.ref);
   if (options.path) query.set("path", options.path);
   if (options.commit) query.set("commit", options.commit);
-  if (options.page && options.page > 1) query.set("pagina", String(options.page));
   if (options.state) query.set("estado", "fechados");
   if (options.pull) query.set("pr", String(options.pull));
   if (options.view) query.set("ver", options.view);

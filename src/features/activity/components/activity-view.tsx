@@ -3,6 +3,7 @@
 import { Coffee, FolderGit2, GitCommitHorizontal, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { LoadMore, useReveal } from "@/components/layout/infinite";
 import { EmptyState } from "@/components/layout/empty-state";
 import { statCardClass, StatContent } from "@/components/layout/stat-card";
 import { Segmented } from "@/components/ui/segmented";
@@ -15,7 +16,8 @@ import { summarize, type ActivityCommit } from "../lib/summary";
 export function ActivityView({ commits }: { commits: ActivityCommit[] }) {
   const [who, setWho] = useState<"mine" | "all">("mine");
   const visible = who === "mine" ? commits.filter((c) => c.mine) : commits;
-  const days = Map.groupBy(visible, (c) => formatDate(c.date));
+  const { shown, hasMore, more } = useReveal(visible, 60);
+  const days = Map.groupBy(shown, (c) => formatDate(c.date));
   const numbers = [
     { label: "Commits", value: visible.length, icon: <GitCommitHorizontal /> },
     { label: "Repositórios", value: new Set(visible.map((c) => c.repository)).size, icon: <FolderGit2 /> },
@@ -62,6 +64,7 @@ export function ActivityView({ commits }: { commits: ActivityCommit[] }) {
           </ul>
         </section>
       ))}
+      {hasMore && <LoadMore onLoad={more} />}
     </div>
   );
 }

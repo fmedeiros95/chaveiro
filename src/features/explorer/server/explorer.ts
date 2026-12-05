@@ -1,4 +1,5 @@
 import "server-only";
+import type { Page } from "@/components/layout/infinite";
 import { readToken } from "@/features/accounts/server/account-store";
 import { getJson, GitHubError, graphql, paginate } from "@/server/github/client";
 import { encodePath, imageType, isSha } from "../lib/paths";
@@ -24,7 +25,7 @@ export type CommitDetail = Commit & {
 };
 export type PullRequest = { number: number; title: string; author: string; url: string; updatedAt: string; draft: boolean; merged: boolean; from: string; to: string };
 export type LastCommits = { folder: (Commit & { total: number }) | null; byPath: Map<string, Commit> };
-export const COMMITS_PER_PAGE = 30;
+const PER_PAGE = 30;
 
 const repoPath = ({ owner, name }: Target) => `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
 const refQuery = (ref?: string) => (ref ? `?ref=${encodeURIComponent(ref)}` : "");
@@ -86,13 +87,14 @@ const toCommit = (c: RawCommit): Commit => ({
   date: c.commit.author.date,
 });
 
-export async function listCommits(target: Target, ref: string, options: { path?: string; page?: number } = {}): Promise<Commit[]> {
-  const query = new URLSearchParams({ per_page: String(COMMITS_PER_PAGE), sha: ref, page: String(options.page ?? 1) });
+export async function listCommits(target: Target, ref: string, options: { path?: string; page?: number } = {}): Promise<Page<Commit>> {
+  const query = new URLSearchParams({ per_page: String(PER_PAGE), sha: ref, page: String(options.page ?? 1) });
   if (options.path) query.set("path", options.path);
   try {
-    return (await getJson<RawCommit[]>(readToken(target.accountId), `${repoPath(target)}/commits?${query}`)).map(toCommit);
+    const raw = await getJson<RawCommit[]>(readToken(target.accountId), `${repoPath(target)}/commits?${query}`);
+    return { items: raw.map(toCommit), hasMore: raw.length === PER_PAGE };
   } catch (error) {
-    if (error instanceof GitHubError && error.status === 409) return [];
+    if (error instanceof GitHubError && error.status === 409) return { items: [], hasMore: false };
     throw error;
   }
 }
@@ -158,7 +160,7 @@ export async function lastCommits(target: Target, ref: string, folder: string, p
   return result;
 }
 
-export async function listPulls(target: Target, state: "open" | "closed"): Promise<PullRequest[]> {
+export async function listPulls(target: Target, state: "open" | "closed", page = 1): Promise<Page<PullRequest>> {
   type Raw = {
     number: number;
     title: string;
@@ -172,9 +174,9 @@ export async function listPulls(target: Target, state: "open" | "closed"): Promi
   };
   const pulls = await getJson<Raw[]>(
     readToken(target.accountId),
-    `${repoPath(target)}/pulls?state=${state}&sort=updated&direction=desc&per_page=30`,
+    `${repoPath(target)}/pulls?state=${state}&sort=updated&direction=desc&per_page=${PER_PAGE}&page=${page}`,
   );
-  return pulls.map((p) => ({
+  const items: PullRequest[] = pulls.map((p) => ({
     number: p.number,
     title: p.title,
     author: p.user?.login ?? "?",
@@ -185,6 +187,7 @@ export async function listPulls(target: Target, state: "open" | "closed"): Promi
     from: p.head.ref,
     to: p.base.ref,
   }));
+  return { items, hasMore: pulls.length === PER_PAGE };
 }
 
 export const listLanguages = (target: Target) =>

@@ -54,6 +54,5 @@ describe("detalhe de commit", () => {
     expect(parsePatch("@@ -1 +1 @@\n-a\n+b\n c").map((l) => l.kind)).toEqual(["hunk", "del", "add", "context"]);
     expect(["abc1234", "../x", "main"].map(isSha)).toEqual([true, false, false]);
     expect(repoHref(7, { commit: "abc1234" })).toBe("/repo/7?commit=abc1234");
-    expect(repoHref(7, { tab: "commits", page: 2 })).toBe("/repo/7?aba=commits&pagina=2");
   });
 });
