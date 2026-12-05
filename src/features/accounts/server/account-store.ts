@@ -6,7 +6,7 @@ import type { Account } from "../types";
 export function listAccounts(): Account[] {
   const rows = db()
     .prepare(
-      `SELECT id, login, avatar_url AS avatarUrl, warning, synced_at AS syncedAt
+      `SELECT id, login, avatar_url AS avatarUrl, warning, synced_at AS syncedAt, ssh_host AS sshHost
        FROM accounts ORDER BY id`,
     )
     .all();
@@ -32,6 +32,10 @@ export function readToken(accountId: number): string {
     | undefined;
   if (!row) throw new Error("Conta não encontrada.");
   return decrypt(row.token);
+}
+
+export function setSshHost(accountId: number, sshHost: string): void {
+  db().prepare("UPDATE accounts SET ssh_host = ? WHERE id = ?").run(sshHost, accountId);
 }
 
 export function deleteAccount(accountId: number): void {

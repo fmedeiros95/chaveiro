@@ -7,8 +7,11 @@ import { listOrganizations, listRepositoryRecords } from "@/features/repositorie
 export default async function Home() {
   // Os dados mudam em tempo de execução; nunca pré-renderizar no build.
   await connection();
+  // eslint-disable-next-line react-hooks/purity -- renderizado uma vez por requisição, no servidor
+  const now = Date.now();
   return (
     <Workspace
+      now={now}
       accounts={listAccounts()}
       organizations={listOrganizations()}
       repositories={mergeByRepository(listRepositoryRecords())}

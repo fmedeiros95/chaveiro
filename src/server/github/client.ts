@@ -18,7 +18,14 @@ export type GitHubRepo = {
   permissions?: { admin?: boolean; push?: boolean };
 };
 
-export class GitHubError extends Error {}
+export class GitHubError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+  }
+}
 
 function explain(response: Response): string {
   if (response.status === 401) return "O GitHub recusou o token. Ele pode ter expirado ou sido revogado.";
@@ -29,7 +36,7 @@ function explain(response: Response): string {
   return `O GitHub respondeu com erro ${response.status}.`;
 }
 
-async function request(token: string, url: string): Promise<Response> {
+async function request(token: string, url: string, accept = "application/vnd.github+json"): Promise<Response> {
   // O token só pode ir para a API do GitHub, inclusive nos links de paginação.
   if (!url.startsWith(`${API}/`)) throw new GitHubError("Endereço inesperado na resposta do GitHub.");
   let response: Response;
@@ -38,7 +45,7 @@ async function request(token: string, url: string): Promise<Response> {
       cache: "no-store",
       signal: AbortSignal.timeout(30_000),
       headers: {
-        Accept: "application/vnd.github+json",
+        Accept: accept,
         Authorization: `Bearer ${token}`,
         "User-Agent": "chaveiro",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -47,7 +54,7 @@ async function request(token: string, url: string): Promise<Response> {
   } catch {
     throw new GitHubError("Não consegui falar com o GitHub. Confira sua conexão.");
   }
-  if (!response.ok) throw new GitHubError(explain(response));
+  if (!response.ok) throw new GitHubError(explain(response), response.status);
   return response;
 }
 
@@ -84,3 +91,7 @@ export const fetchRepositories = (token: string) =>
     token,
     "/user/repos?per_page=100&affiliation=owner,collaborator,organization_member",
   );
+
+export async function getJson<T>(token: string, path: string): Promise<T> {
+  return (await (await request(token, `${API}${path}`)).json()) as T;
+}
