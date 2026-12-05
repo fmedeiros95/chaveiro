@@ -6,6 +6,10 @@ import { CommitSkeleton, CommitsSkeleton, FilesSkeleton, PullSkeleton } from "@/
 import { CommitView } from "@/features/explorer/components/commit-detail";
 import { CommitList } from "@/features/explorer/components/commit-list";
 import { FilesTab } from "@/features/explorer/components/files-tab";
+import { IssueList, IssueView } from "@/features/explorer/components/issues";
+import { RunList, RunView } from "@/features/explorer/components/runs";
+import { listIssues } from "@/features/explorer/server/issues";
+import { listRuns } from "@/features/explorer/server/runs";
 import { PullList } from "@/features/explorer/components/pull-list";
 import { PullView } from "@/features/explorer/components/pull-view";
 import { repoHref, toSegments } from "@/features/explorer/lib/paths";
@@ -26,7 +30,9 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
   const path = first(query.path) ?? "";
   const sha = first(query.commit);
   const aba = first(query.aba);
-  const tab = aba === "commits" || aba === "prs" ? aba : undefined;
+  const tab = aba === "commits" || aba === "prs" || aba === "issues" || aba === "actions" ? aba : undefined;
+  const issue = tab === "issues" ? Math.max(0, Math.trunc(Number(first(query.issue))) || 0) : 0;
+  const run = tab === "actions" ? Math.max(0, Math.trunc(Number(first(query.run))) || 0) : 0;
   const pull = tab === "prs" ? Math.max(0, Math.trunc(Number(first(query.pr))) || 0) : 0;
   const page = Math.max(1, Math.trunc(Number(first(query.pagina))) || 1);
   const closed = first(query.estado) === "fechados";
@@ -34,7 +40,7 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
 
   // A chave só muda quando muda o TIPO de tela. Dentro dela (pastas, páginas,
   // filtros) o conteúdo atual fica visível até o próximo chegar.
-  const view = sha ? `commit:${sha}` : pull ? `pr:${pull}` : (tab ?? "files");
+  const view = sha ? `commit:${sha}` : pull ? `pr:${pull}` : issue ? `issue:${issue}` : run ? `run:${run}` : (tab ?? "files");
   const fallback = sha ? <CommitSkeleton /> : pull ? <PullSkeleton /> : tab ? <CommitsSkeleton toolbar={false} /> : <FilesSkeleton />;
 
   return (
@@ -65,6 +71,30 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
           </div>
         );
       }
+      if (issue) {
+        return (
+          <div className="grid grid-cols-1 gap-4">
+            <Link href={repoHref(id, { tab: "issues" })} className={back}>
+              <ArrowLeft className="size-3.5" /> Issues
+            </Link>
+            {await IssueView({ id, target, number: issue, now })}
+          </div>
+        );
+      }
+      if (run) {
+        return (
+          <div className="grid grid-cols-1 gap-4">
+            <Link href={repoHref(id, { tab: "actions" })} className={back}>
+              <ArrowLeft className="size-3.5" /> Execuções
+            </Link>
+            {await RunView({ id, target, runId: run, now })}
+          </div>
+        );
+      }
+      if (tab === "issues") {
+        return <IssueList id={id} closed={closed} now={now} issues={await listIssues(target, closed ? "closed" : "open")} />;
+      }
+      if (tab === "actions") return <RunList id={id} now={now} runs={await listRuns(target)} />;
       toSegments(path);
       const branch = first(query.ref) ?? (await defaultBranch(target));
       if (tab === "commits") {

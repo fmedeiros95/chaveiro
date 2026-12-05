@@ -11,12 +11,12 @@ export default async function InboxPage() {
   // eslint-disable-next-line react-hooks/purity -- renderizado uma vez por requisição, no servidor
   const now = Date.now();
 
-  // Issues continuam abrindo no GitHub: o app só tem tela de pull request.
   const linked = sections.map((section) => ({
     ...section,
     items: section.items.map((item) => {
-      const id = section.key === "issues" ? undefined : ids.get(item.repository.toLowerCase());
-      return { ...item, href: id ? repoHref(id, { tab: "prs", pull: item.number }) : null };
+      const id = ids.get(item.repository.toLowerCase());
+      const link = section.key === "issues" ? { tab: "issues" as const, issue: item.number } : { tab: "prs" as const, pull: item.number };
+      return { ...item, href: id ? repoHref(id, link) : null };
     }),
   }));
 

@@ -21,6 +21,7 @@ export type PullDetail = {
   additions: number;
   deletions: number;
   conflicts: boolean;
+  headSha: string;
 };
 
 const base = ({ owner, name }: Target) => `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
@@ -34,7 +35,7 @@ export async function readPull(target: Target, number: number): Promise<PullDeta
     draft?: boolean;
     merged: boolean;
     mergeable: boolean | null;
-    head: { ref: string };
+    head: { ref: string; sha: string };
     base: { ref: string };
     created_at: string;
     html_url: string;
@@ -58,6 +59,7 @@ export async function readPull(target: Target, number: number): Promise<PullDeta
     additions: raw.additions,
     deletions: raw.deletions,
     conflicts: raw.state === "open" && raw.mergeable === false,
+    headSha: raw.head.sha,
   };
 }
 

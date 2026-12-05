@@ -36,14 +36,20 @@ function explain(response: Response): string {
   return `O GitHub respondeu com erro ${response.status}.`;
 }
 
-async function request(token: string, url: string, accept = "application/vnd.github+json", body?: string): Promise<Response> {
+async function request(
+  token: string,
+  url: string,
+  accept = "application/vnd.github+json",
+  body?: string,
+  method = body ? "POST" : "GET",
+): Promise<Response> {
   // O token só pode ir para a API do GitHub, inclusive nos links de paginação.
   if (!url.startsWith(`${API}/`)) throw new GitHubError("Endereço inesperado na resposta do GitHub.");
   let response: Response;
   try {
     response = await fetch(url, {
       cache: "no-store",
-      method: body ? "POST" : "GET",
+      method,
       body,
       signal: AbortSignal.timeout(30_000),
       headers: {
@@ -56,7 +62,20 @@ async function request(token: string, url: string, accept = "application/vnd.git
   } catch {
     throw new GitHubError("Não consegui falar com o GitHub. Confira sua conexão.");
   }
-  if (!response.ok) throw new GitHubError(explain(response), response.status);
+  if (!response.ok) {
+    // Numa ação, o motivo do GitHub ("já mesclado", "não pode aprovar o próprio PR") é o que importa.
+    const reason =
+      method === "GET"
+        ? null
+        : await response
+            .json()
+            .then((data: { message?: string; errors?: (string | { message?: string })[] }) => {
+              const details = data.errors?.map((e) => (typeof e === "string" ? e : e.message)).filter(Boolean);
+              return [data.message, ...(details ?? [])].filter(Boolean).join(". ");
+            })
+            .catch(() => null);
+    throw new GitHubError(reason ? `O GitHub recusou: ${reason}` : explain(response), response.status);
+  }
   return response;
 }
 
@@ -111,4 +130,14 @@ export async function graphql<T>(token: string, query: string): Promise<T> {
 
 export async function getJson<T>(token: string, path: string): Promise<T> {
   return (await (await request(token, `${API}${path}`)).json()) as T;
+}
+
+/** Única porta de escrita no GitHub. */
+export async function send(token: string, method: "POST" | "PUT" | "PATCH", path: string, body?: object): Promise<void> {
+  await request(token, `${API}${path}`, undefined, body ? JSON.stringify(body) : undefined, method);
+}
+
+/** Texto puro (logs). O redirecionamento para fora da API não leva o token. */
+export async function getText(token: string, path: string): Promise<string> {
+  return (await request(token, `${API}${path}`)).text();
 }
