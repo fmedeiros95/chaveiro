@@ -6,18 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { syncAccountAction } from "@/features/sync/actions";
 import type { ActionResult } from "@/lib/action-result";
+import { timeAgo } from "@/lib/format";
 import { accountColor } from "../account-color";
 import { removeAccountAction } from "../actions";
 import type { Account } from "../types";
 
-type Props = { account: Account; count: number; selected: boolean; onSelect: () => void };
+type Props = { account: Account; count: number; now: number; selected: boolean; onSelect: () => void };
 
-const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
-
-export function AccountKey({ account, count, selected, onSelect }: Props) {
+export function AccountItem({ account, count, now, selected, onSelect }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const color = accountColor(account.id);
 
   const run = (action: () => Promise<ActionResult>) => {
     setError(null);
@@ -28,34 +26,30 @@ export function AccountKey({ account, count, selected, onSelect }: Props) {
   };
 
   const notice = error ?? account.warning;
+  const synced = account.syncedAt ? timeAgo(account.syncedAt, now) : "sem dados";
 
   return (
     <li>
-      <button
-        type="button"
-        aria-pressed={selected}
-        onClick={onSelect}
-        className="key-tag flex w-full items-center gap-3 py-2.5 pr-3 pl-5 text-left transition-colors"
-        style={{
-          background: selected ? color : `color-mix(in oklab, ${color} 34%, var(--card))`,
-          color: selected ? "var(--card)" : "var(--foreground)",
-        }}
-      >
-        <span className="key-hole shrink-0" style={{ boxShadow: `0 0 0 3px ${color}` }} />
-        <span className="min-w-0 flex-1 truncate font-semibold">{account.login}</span>
-        <span className="tabular-nums">{count}</span>
-      </button>
-      <div className="flex items-center gap-1 pl-5 text-xs text-muted-foreground">
-        <span className="flex-1">
-          {pending
-            ? "Trabalhando…"
-            : account.syncedAt
-              ? `Atualizada em ${dateFormat.format(new Date(account.syncedAt))}`
-              : "Ainda não sincronizada"}
-        </span>
+      <div className={`group flex items-center gap-1 rounded-md pr-1 ${selected ? "bg-primary/12" : "hover:bg-muted"}`}>
+        <button
+          type="button"
+          aria-pressed={selected}
+          onClick={onSelect}
+          className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-1.5 text-left"
+          title={account.syncedAt ? `Atualizada ${synced}` : "Ainda não sincronizada"}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={account.avatarUrl} alt="" className="size-6 rounded-full bg-muted ring-2" style={{ "--tw-ring-color": accountColor(account.id) } as React.CSSProperties} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium">{account.login}</span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {pending ? "sincronizando…" : `${count} repos, ${synced}`}
+            </span>
+          </span>
+        </button>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           disabled={pending}
           aria-label={`Sincronizar ${account.login}`}
           title="Sincronizar"
@@ -65,7 +59,7 @@ export function AccountKey({ account, count, selected, onSelect }: Props) {
         </Button>
         <Dialog>
           <DialogTrigger
-            render={<Button variant="ghost" size="icon-sm" disabled={pending} aria-label={`Remover ${account.login}`} title="Remover" />}
+            render={<Button variant="ghost" size="icon-xs" disabled={pending} aria-label={`Remover ${account.login}`} title="Remover" />}
           >
             <Trash2 />
           </DialogTrigger>
@@ -84,7 +78,7 @@ export function AccountKey({ account, count, selected, onSelect }: Props) {
         </Dialog>
       </div>
       {notice && (
-        <p role={error ? "alert" : undefined} className="flex gap-1.5 pl-5 text-xs text-destructive">
+        <p role={error ? "alert" : undefined} className="flex gap-1.5 px-2 py-1 text-xs text-destructive">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" /> {notice}
         </p>
       )}

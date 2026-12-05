@@ -107,8 +107,8 @@ describe("catálogo", () => {
   });
 
   it("lista organização mesmo sem repositório", () => {
-    const owners = listOwners(all, [{ accountId: 1, login: "vazia", avatarUrl: "" }], 1);
-    expect(owners.map((o) => [o.owner, o.count])).toEqual([["acme", 1], ["vazia", 0]]);
+    const owners = listOwners(all, [{ accountId: 1, login: "vazia", avatarUrl: "" }], [{ id: 1, login: "ana" }], 1);
+    expect(owners.map((o) => [o.owner, o.kind, o.count])).toEqual([["acme", "org", 1], ["vazia", "org", 0]]);
   });
 });
 

@@ -7,7 +7,9 @@ export type Filters = {
   owner: string | null;
   visibility: Visibility;
 };
-export type OwnerGroup = { owner: string; isOrg: boolean; repositories: Repository[] };
+export type Sort = "recent" | "name";
+export type OwnerKind = "own" | "org" | "collaboration";
+export type Owner = { owner: string; kind: OwnerKind; count: number };
 
 /** Junta o mesmo repositório visto por várias contas. */
 export function mergeByRepository(records: RepositoryRecord[]): Repository[] {
@@ -31,37 +33,36 @@ export function filterRepositories(repositories: Repository[], filters: Filters)
   });
 }
 
+export function sortRepositories(repositories: Repository[], sort: Sort): Repository[] {
+  if (sort === "recent") return repositories; // mergeByRepository já entrega assim
+  return [...repositories].sort((a, b) => `${a.owner}/${a.name}`.localeCompare(`${b.owner}/${b.name}`));
+}
+
 /** Donos disponíveis, inclusive organizações sem nenhum repositório visível. */
 export function listOwners(
   repositories: Repository[],
   organizations: Organization[],
+  accounts: { id: number; login: string }[],
   accountId: number | null,
-): { owner: string; isOrg: boolean; count: number }[] {
-  const owners = new Map<string, { owner: string; isOrg: boolean; count: number }>();
+): Owner[] {
+  const own = new Set(accounts.map((a) => a.login));
+  const kindOf = (owner: string, isOrg: boolean): OwnerKind => (own.has(owner) ? "own" : isOrg ? "org" : "collaboration");
+  const owners = new Map<string, Owner>();
+
   for (const org of organizations) {
     if (accountId === null || org.accountId === accountId) {
-      owners.set(org.login, { owner: org.login, isOrg: true, count: 0 });
+      owners.set(org.login, { owner: org.login, kind: "org", count: 0 });
     }
   }
   for (const repo of repositories) {
     if (accountId !== null && !repo.access.some((a) => a.accountId === accountId)) continue;
-    const entry = owners.get(repo.owner) ?? { owner: repo.owner, isOrg: repo.ownerType === "Organization", count: 0 };
+    const entry = owners.get(repo.owner) ?? {
+      owner: repo.owner,
+      kind: kindOf(repo.owner, repo.ownerType === "Organization"),
+      count: 0,
+    };
     entry.count += 1;
     owners.set(repo.owner, entry);
   }
   return [...owners.values()].sort((a, b) => a.owner.localeCompare(b.owner));
-}
-
-export function groupByOwner(repositories: Repository[]): OwnerGroup[] {
-  const groups = new Map<string, OwnerGroup>();
-  for (const repo of repositories) {
-    const group = groups.get(repo.owner) ?? {
-      owner: repo.owner,
-      isOrg: repo.ownerType === "Organization",
-      repositories: [],
-    };
-    group.repositories.push(repo);
-    groups.set(repo.owner, group);
-  }
-  return [...groups.values()].sort((a, b) => a.owner.localeCompare(b.owner));
 }

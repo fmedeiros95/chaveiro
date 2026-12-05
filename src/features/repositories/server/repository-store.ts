@@ -27,6 +27,11 @@ export function listOrganizations(): Organization[] {
     .map((row) => ({ ...row }) as Organization);
 }
 
+/** Registros de um repositório, um por conta que o alcança. */
+export function findRepositoryRecords(githubId: number): RepositoryRecord[] {
+  return listRepositoryRecords().filter((record) => record.githubId === githubId);
+}
+
 /** Troca a foto da conta de uma vez só: ou entra tudo, ou fica como estava. */
 export function replaceSnapshot(
   accountId: number,

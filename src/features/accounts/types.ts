@@ -5,4 +5,5 @@ export type Account = {
   avatarUrl: string;
   warning: string | null;
   syncedAt: string | null;
+  sshHost: string;
 };

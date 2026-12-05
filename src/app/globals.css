@@ -8,7 +8,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
-  --font-heading: var(--font-display);
+  --font-mono: var(--font-code);
+  --font-heading: var(--font-body);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,61 +50,64 @@
 
 :root {
   color-scheme: light dark;
-  --radius: 0.625rem;
-  --background: #e9edf2;
-  --foreground: #14213d;
+  --radius: 0.5rem;
+  --background: #fafafa;
+  --foreground: #18181b;
   --card: #ffffff;
-  --card-foreground: #14213d;
+  --card-foreground: #18181b;
   --popover: #ffffff;
-  --popover-foreground: #14213d;
-  --primary: #14213d;
+  --popover-foreground: #18181b;
+  --primary: #5b4bd6;
   --primary-foreground: #ffffff;
-  --secondary: #dde3ec;
-  --secondary-foreground: #14213d;
-  --muted: #dde3ec;
-  --muted-foreground: #52607a;
-  --accent: #dde3ec;
-  --accent-foreground: #14213d;
-  --destructive: #b4233c;
-  --border: #cfd7e3;
-  --input: #cfd7e3;
-  --ring: #2f5bea;
-  --key-0: #2f5bea;
-  --key-1: #c65a00;
-  --key-2: #0b7c7e;
-  --key-3: #8e3b8c;
-  --key-4: #4f7320;
-  --key-5: #c7364f;
+  --secondary: #efeff2;
+  --secondary-foreground: #18181b;
+  --muted: #efeff2;
+  --muted-foreground: #6b6b76;
+  --accent: #efeff2;
+  --accent-foreground: #18181b;
+  --destructive: #c0293f;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #5b4bd6;
+  --sidebar: #f4f4f5;
+  --key-0: #3b6cf6;
+  --key-1: #d56a0b;
+  --key-2: #0e9294;
+  --key-3: #a2489f;
+  --key-4: #5f8a22;
+  --key-5: #d23f5b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-  --background: #101a30;
-  --foreground: #e8edf7;
-  --card: #182441;
-  --card-foreground: #e8edf7;
-  --popover: #182441;
-  --popover-foreground: #e8edf7;
-  --primary: #e8edf7;
-  --primary-foreground: #101a30;
-  --secondary: #223054;
-  --secondary-foreground: #e8edf7;
-  --muted: #223054;
-  --muted-foreground: #a3b0cc;
-  --accent: #223054;
-  --accent-foreground: #e8edf7;
-  --destructive: #ff8095;
-  --border: #2d3c63;
-  --input: #2d3c63;
-  --ring: #7d9bff;
-  --key-0: color-mix(in oklab, #2f5bea, white 35%);
-  --key-1: color-mix(in oklab, #c65a00, white 35%);
-  --key-2: color-mix(in oklab, #0b7c7e, white 35%);
-  --key-3: color-mix(in oklab, #8e3b8c, white 35%);
-  --key-4: color-mix(in oklab, #4f7320, white 35%);
-  --key-5: color-mix(in oklab, #c7364f, white 35%);
+    --background: #161618;
+    --foreground: #ededf0;
+    --card: #1d1d20;
+    --card-foreground: #ededf0;
+    --popover: #1d1d20;
+    --popover-foreground: #ededf0;
+    --primary: #a79bff;
+    --primary-foreground: #161618;
+    --secondary: #27272c;
+    --secondary-foreground: #ededf0;
+    --muted: #27272c;
+    --muted-foreground: #9a9aa5;
+    --accent: #27272c;
+    --accent-foreground: #ededf0;
+    --destructive: #ff7d8f;
+    --border: #2e2e34;
+    --input: #2e2e34;
+    --ring: #a79bff;
+    --sidebar: #121214;
+    --key-0: color-mix(in oklab, #3b6cf6, white 30%);
+    --key-1: color-mix(in oklab, #d56a0b, white 30%);
+    --key-2: color-mix(in oklab, #0e9294, white 30%);
+    --key-3: color-mix(in oklab, #a2489f, white 30%);
+    --key-4: color-mix(in oklab, #5f8a22, white 30%);
+    --key-5: color-mix(in oklab, #d23f5b, white 30%);
   }
 }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -114,22 +118,51 @@
   html {
     @apply font-sans;
   }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
 }
 
-@layer base {
-  h1, h2, h3 { font-family: var(--font-display), sans-serif; }
+/* Arquivo de código: cores do shiki para os dois temas e numeração por CSS. */
+.code-view pre {
+  overflow-x: auto;
+  padding: 0.75rem 0;
+  font: 0.8125rem/1.6 var(--font-code), monospace;
+  counter-reset: line;
+}
+.code-view span { color: var(--shiki-light); }
+.code-view .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 3.5rem;
+  margin-right: 1rem;
+  text-align: right;
+  color: var(--muted-foreground);
+  user-select: none;
+}
+@media (prefers-color-scheme: dark) {
+  .code-view span { color: var(--shiki-dark); }
 }
 
-/* Etiqueta de chave: ponta chanfrada com um furo. A cor identifica a conta. */
-.key-tag {
-  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
-}
-.key-hole {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--background);
-}
+.markdown { max-width: 46rem; line-height: 1.65; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown :is(h1, h2, h3, h4) { font-weight: 600; line-height: 1.3; margin: 1.6em 0 0.6em; }
+.markdown h1 { font-size: 1.6rem; }
+.markdown h2 { font-size: 1.3rem; }
+.markdown h3 { font-size: 1.1rem; }
+.markdown :is(p, ul, ol, pre, table, blockquote) { margin: 0 0 1em; }
+.markdown ul { list-style: disc; padding-left: 1.4rem; }
+.markdown ol { list-style: decimal; padding-left: 1.4rem; }
+.markdown a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.markdown img { display: inline-block; max-width: 100%; }
+.markdown code { font-family: var(--font-code), monospace; font-size: 0.85em; background: var(--muted); padding: 0.1em 0.35em; border-radius: 4px; }
+.markdown pre { background: var(--muted); padding: 0.9rem 1rem; border-radius: var(--radius); overflow-x: auto; }
+.markdown pre code { background: none; padding: 0; }
+.markdown blockquote { border-left: 3px solid var(--border); padding-left: 1rem; color: var(--muted-foreground); }
+.markdown table { display: block; overflow-x: auto; border-collapse: collapse; }
+.markdown :is(th, td) { border: 1px solid var(--border); padding: 0.35rem 0.7rem; text-align: left; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

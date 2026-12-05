@@ -39,6 +39,8 @@ const MIGRATIONS = [
     PRIMARY KEY (account_id, github_id)
   );
   `,
+  // Apelido do ~/.ssh/config, para quem usa uma chave por conta.
+  "ALTER TABLE accounts ADD COLUMN ssh_host TEXT NOT NULL DEFAULT 'github.com'",
 ];
 
 let connection: DatabaseSync | undefined;

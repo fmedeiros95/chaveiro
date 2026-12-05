@@ -14,6 +14,13 @@ pnpm dev
 
 Abra http://localhost:3000, adicione uma conta e cole um token *classic* com os escopos `repo` e `read:org`.
 
+## O que dá para fazer
+
+- Listar, buscar e filtrar repositórios de todas as contas.
+- Navegar por arquivos, branches, README e commits.
+- Copiar o comando de clone (SSH, HTTPS ou `gh`), um a um ou em lote.
+- Definir o host SSH de cada conta, para quem usa uma chave por conta.
+
 ## Segurança
 
 - Tokens cifrados (AES-256-GCM) em `data/chaveiro.db`; a chave fica em `~/.config/chaveiro/key`.
