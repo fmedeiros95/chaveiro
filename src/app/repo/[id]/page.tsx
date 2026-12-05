@@ -53,7 +53,7 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
         <a href={repo.htmlUrl} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
           <ExternalLink /> Abrir no GitHub
         </a>
-        <CloneDialog owner={repo.owner} name={repo.name} accounts={accounts} />
+        <CloneDialog githubId={id} owner={repo.owner} name={repo.name} accounts={accounts} />
       </header>
       {await body()}
     </main>

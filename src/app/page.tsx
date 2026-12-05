@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { listAccounts } from "@/features/accounts/server/account-store";
+import { listFavorites } from "@/features/favorites/server/favorite-store";
 import { Workspace } from "@/features/repositories/components/workspace";
 import { mergeByRepository } from "@/features/repositories/lib/catalog";
 import { listOrganizations, listRepositoryRecords } from "@/features/repositories/server/repository-store";
@@ -12,6 +13,7 @@ export default async function Home() {
   return (
     <Workspace
       now={now}
+      favorites={listFavorites()}
       accounts={listAccounts()}
       organizations={listOrganizations()}
       repositories={mergeByRepository(listRepositoryRecords())}

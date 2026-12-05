@@ -9,13 +9,14 @@ import { Label } from "@/components/ui/label";
 import { Segmented } from "@/components/ui/segmented";
 import { setSshHostAction } from "@/features/accounts/actions";
 import type { Account } from "@/features/accounts/types";
+import { CloneHere } from "@/features/local/components/clone-here";
 import { cloneCommand, type Protocol } from "../lib/commands";
 import { CopyButton } from "./copy-button";
 import { ProtocolTabs } from "./protocol-tabs";
 
-type Props = { owner: string; name: string; accounts: Account[]; compact?: boolean };
+type Props = { githubId: number; owner: string; name: string; accounts: Account[]; compact?: boolean };
 
-export function CloneDialog({ owner, name, accounts, compact }: Props) {
+export function CloneDialog({ githubId, owner, name, accounts, compact }: Props) {
   const [protocol, setProtocol] = useState<Protocol>("token");
   const [accountId, setAccountId] = useState(String(accounts[0]?.id));
   const account = accounts.find((a) => String(a.id) === accountId) ?? accounts[0];
@@ -56,6 +57,7 @@ export function CloneDialog({ owner, name, accounts, compact }: Props) {
         <div className="justify-self-end">
           <CopyButton text={command} label="Copiar comando" />
         </div>
+        <CloneHere key={account.id} githubId={githubId} accountId={account.id} />
         {protocol === "ssh" && <SshHostForm key={account.id} account={account} />}
         {protocol === "token" && (
           <p className="text-xs text-muted-foreground">

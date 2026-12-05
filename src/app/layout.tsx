@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { connection } from "next/server";
+import { listFavorites } from "@/features/favorites/server/favorite-store";
+import { AppRail } from "@/features/navigation/components/app-rail";
+import { CommandPalette } from "@/features/navigation/components/command-palette";
+import { mergeByRepository } from "@/features/repositories/lib/catalog";
+import { listRepositoryRecords } from "@/features/repositories/server/repository-store";
 import "./globals.css";
 
 const body = Geist({ variable: "--font-body", subsets: ["latin"] });
@@ -10,10 +16,19 @@ export const metadata: Metadata = {
   description: "Todas as suas contas do GitHub, organizações e repositórios num lugar só.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  await connection();
+  const favorites = new Set(listFavorites());
+  const repositories = mergeByRepository(listRepositoryRecords())
+    .map((r) => ({ id: r.githubId, fullName: `${r.owner}/${r.name}`, favorite: favorites.has(r.githubId) }))
+    .sort((a, b) => Number(b.favorite) - Number(a.favorite));
   return (
     <html lang="pt-BR" className={`${body.variable} ${code.variable} antialiased`}>
-      <body>{children}</body>
+      <body className="flex h-dvh flex-col-reverse md:flex-row">
+        <AppRail />
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</div>
+        <CommandPalette repositories={repositories} />
+      </body>
     </html>
   );
 }

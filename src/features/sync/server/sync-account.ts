@@ -1,6 +1,7 @@
 import "server-only";
 import { scopeWarning } from "@/features/accounts/scopes";
 import { readToken } from "@/features/accounts/server/account-store";
+import { fetchCiStates } from "@/features/ci/server/ci-status";
 import { replaceSnapshot } from "@/features/repositories/server/repository-store";
 import { fetchOrganizations, fetchRepositories, fetchViewer } from "@/server/github/client";
 
@@ -14,7 +15,14 @@ export async function syncAccount(accountId: number): Promise<void> {
   const organizations = canReadOrgs ? await fetchOrganizations(token) : { items: [], ssoRestricted: false };
 
   const sso = organizations.ssoRestricted || repositories.ssoRestricted;
+  // O CI é um extra: se a consulta falhar, a sincronização continua.
+  const ciStates = await fetchCiStates(token, repositories.items).catch((error) => {
+    console.error("CI indisponível:", error);
+    return new Map<number, never>();
+  });
+
   replaceSnapshot(accountId, {
+    ciStates,
     organizations: organizations.items,
     repositories: repositories.items,
     warning:

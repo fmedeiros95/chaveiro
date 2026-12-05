@@ -104,6 +104,7 @@ describe("catálogo", () => {
     htmlUrl: "",
     pushedAt: null,
     permission: "read" as const,
+    ciState: null,
   });
   const all = mergeByRepository([record(1, 10, "acme"), record(2, 10, "acme"), record(2, 11, "beta", true)]);
 
@@ -113,7 +114,7 @@ describe("catálogo", () => {
   });
 
   it("filtra por conta, texto e visibilidade", () => {
-    const base = { query: "", accountId: null, owner: null, visibility: "all" as const };
+    const base = { scope: "all" as const, query: "", accountId: null, owner: null, visibility: "all" as const };
     expect(filterRepositories(all, { ...base, accountId: 1 }).map((r) => r.githubId)).toEqual([10]);
     expect(filterRepositories(all, { ...base, query: "BETA 11" }).map((r) => r.githubId)).toEqual([11]);
     expect(filterRepositories(all, { ...base, visibility: "private" }).map((r) => r.githubId)).toEqual([11]);

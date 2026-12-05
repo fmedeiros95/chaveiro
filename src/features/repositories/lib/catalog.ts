@@ -1,7 +1,9 @@
 import type { Organization, Repository, RepositoryRecord } from "../types";
 
 export type Visibility = "all" | "public" | "private";
+export type Scope = "all" | "favorites" | "failing";
 export type Filters = {
+  scope: Scope;
   query: string;
   accountId: number | null;
   owner: string | null;
@@ -22,9 +24,15 @@ export function mergeByRepository(records: RepositoryRecord[]): Repository[] {
   return [...merged.values()].sort((a, b) => (b.pushedAt ?? "").localeCompare(a.pushedAt ?? ""));
 }
 
-export function filterRepositories(repositories: Repository[], filters: Filters): Repository[] {
+export function filterRepositories(
+  repositories: Repository[],
+  filters: Filters,
+  favorites: ReadonlySet<number> = new Set(),
+): Repository[] {
   const terms = filters.query.toLowerCase().split(/\s+/).filter(Boolean);
   return repositories.filter((repo) => {
+    if (filters.scope === "favorites" && !favorites.has(repo.githubId)) return false;
+    if (filters.scope === "failing" && repo.ciState !== "failure") return false;
     if (filters.accountId !== null && !repo.access.some((a) => a.accountId === filters.accountId)) return false;
     if (filters.owner !== null && repo.owner !== filters.owner) return false;
     if (filters.visibility !== "all" && repo.private !== (filters.visibility === "private")) return false;
