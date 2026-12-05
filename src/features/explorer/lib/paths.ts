@@ -7,7 +7,7 @@ export function toSegments(path: string): string[] {
 
 export const encodePath = (path: string) => toSegments(path).map(encodeURIComponent).join("/");
 
-type RepoLink = { path?: string; ref?: string; tab?: "commits" | "prs"; commit?: string; page?: number; state?: "closed" };
+type RepoLink = { path?: string; ref?: string; tab?: "commits" | "prs"; commit?: string; page?: number; state?: "closed"; pull?: number; view?: "arquivos" };
 
 export function repoHref(id: number, options: RepoLink = {}): string {
   const query = new URLSearchParams();
@@ -17,6 +17,8 @@ export function repoHref(id: number, options: RepoLink = {}): string {
   if (options.commit) query.set("commit", options.commit);
   if (options.page && options.page > 1) query.set("pagina", String(options.page));
   if (options.state) query.set("estado", "fechados");
+  if (options.pull) query.set("pr", String(options.pull));
+  if (options.view) query.set("ver", options.view);
   const text = query.toString();
   return `/repo/${id}${text ? `?${text}` : ""}`;
 }

@@ -66,7 +66,7 @@ export function CommitView({ id, commit, now }: { id: number; commit: CommitDeta
   );
 }
 
-function FileChange({ file, open }: { file: ChangedFile; open: boolean }) {
+export function FileChange({ file, open }: { file: ChangedFile; open: boolean }) {
   const lines = file.patch ? parsePatch(file.patch) : [];
   return (
     <details open={open && lines.length <= MAX_LINES} className={panel}>

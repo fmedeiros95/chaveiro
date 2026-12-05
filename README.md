@@ -22,6 +22,7 @@ Abra http://localhost:3000, adicione uma conta e cole um token *classic* com os 
   pela conta salva, via `~/.config/chaveiro/git-credential` (atalho criado pelo app). Também há SSH e `gh`.
 - Definir o host SSH de cada conta, para quem usa uma chave por conta.
 
+- Abrir um pull request dentro do app: descrição, conversa, diff e checks do CI (somente leitura).
 - Favoritar repositórios e pular para qualquer um com **Ctrl+K**.
 - Ver o status do CI (atualiza ao sincronizar; só repositórios com push nos últimos 180 dias).
 - Clonar pelo app em `pasta de projetos/dono/repositório`.

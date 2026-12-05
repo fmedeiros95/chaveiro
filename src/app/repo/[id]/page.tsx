@@ -8,6 +8,7 @@ import { BranchSelect } from "@/features/explorer/components/branch-select";
 import { CommitView } from "@/features/explorer/components/commit-detail";
 import { CommitList } from "@/features/explorer/components/commit-list";
 import { FilesTab } from "@/features/explorer/components/files-tab";
+import { PullView } from "@/features/explorer/components/pull-view";
 import { PullList } from "@/features/explorer/components/pull-list";
 import { repoHref, toSegments } from "@/features/explorer/lib/paths";
 import { defaultBranch, listBranches, listCommits, listPulls, readCommit } from "@/features/explorer/server/explorer";
@@ -68,6 +69,17 @@ export default async function RepositoryPage({ params, searchParams }: PageProps
 
   async function body() {
     try {
+      const pull = Number(first(query.pr));
+      if (tab === "prs" && Number.isSafeInteger(pull) && pull > 0) {
+        return (
+          <>
+            <Link href={repoHref(id, { tab: "prs" })} className="flex w-fit items-center gap-1.5 text-sm text-primary hover:underline">
+              <ArrowLeft className="size-3.5" /> Pull requests
+            </Link>
+            {await PullView({ id, target, number: pull, files: first(query.ver) === "arquivos", now })}
+          </>
+        );
+      }
       if (sha) {
         return (
           <>
