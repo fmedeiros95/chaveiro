@@ -18,7 +18,7 @@ export function Matches({ initial, owner, terms }: { initial: Page<Match>; owner
         <article key={match.url} className="overflow-hidden rounded-xl border bg-card">
           <header className="flex items-center gap-2 px-4 py-2 text-sm">
             <FileCode className="size-4 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1 break-all">
+            <span className="min-w-0 flex-1 break-words">
               <span className="text-muted-foreground">{match.repository}/</span>
               {match.githubId ? (
                 <Link href={repoHref(repoFromFullName(match.repository), { path: match.path })} prefetch={false} className="font-medium hover:text-primary hover:underline">
@@ -28,7 +28,7 @@ export function Matches({ initial, owner, terms }: { initial: Page<Match>; owner
                 <span className="font-medium">{match.path}</span>
               )}
             </span>
-            <a href={match.url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">
+            <a href={match.url} target="_blank" rel="noreferrer" className="shrink-0 text-xs text-primary hover:underline">
               GitHub
             </a>
           </header>

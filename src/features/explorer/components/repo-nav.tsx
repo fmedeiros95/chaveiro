@@ -40,7 +40,7 @@ export function RepoNav({ repoName, branches, defaultBranch }: { repoName: RepoN
             key={label}
             href={repoHref(repoName, { ref: ref ?? undefined, tab: value })}
             aria-current={tab === value ? "page" : undefined}
-            className="flex items-center gap-1.5 border-b-2 border-transparent px-1 pb-2 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+            className="flex min-h-10 items-center gap-1.5 border-b-2 border-transparent px-1 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-foreground"
           >
             {label}
             <LinkPending />
