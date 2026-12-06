@@ -11,7 +11,7 @@ import { LoadMore, useReveal } from "@/components/layout/infinite";
 import { Segmented } from "@/components/ui/segmented";
 import { CopyButton } from "@/features/clone/components/copy-button";
 import { Avatar } from "@/components/ui/avatar";
-import { repoHref } from "@/features/explorer/lib/paths";
+import { repoHref, repoFromFullName } from "@/features/explorer/lib/paths";
 import { summarize } from "@/features/activity/lib/summary";
 import { dayKey, ranking, type FeedItem, type FeedKind } from "../lib/feed";
 
@@ -43,9 +43,9 @@ function dayTitle(day: string, now: number) {
 }
 
 function href(item: FeedItem) {
-  if (item.sha) return repoHref(item.githubId, { commit: item.sha });
-  if (item.kind.startsWith("pr_")) return repoHref(item.githubId, { tab: "prs", pull: item.number });
-  if (item.kind.startsWith("issue_")) return repoHref(item.githubId, { tab: "issues", issue: item.number });
+  if (item.sha) return repoHref(repoFromFullName(item.repository), { commit: item.sha });
+  if (item.kind.startsWith("pr_")) return repoHref(repoFromFullName(item.repository), { tab: "prs", pull: item.number });
+  if (item.kind.startsWith("issue_")) return repoHref(repoFromFullName(item.repository), { tab: "issues", issue: item.number });
   return null;
 }
 
@@ -132,7 +132,7 @@ function Row({ item, now }: { item: FeedItem; now: number }) {
       </span>
       </PersonHover>
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs break-words text-muted-foreground">
           {item.kind === "issue_closed" ? (
             <>
               {verb} <span className="font-medium text-foreground">{item.actor}</span>
@@ -144,7 +144,7 @@ function Row({ item, now }: { item: FeedItem; now: number }) {
           )}{" "}
           em{" "}
           <RepoHover id={item.githubId}>
-            <Link href={repoHref(item.githubId)} prefetch={false} className="font-mono hover:text-primary hover:underline">
+            <Link href={repoHref(repoFromFullName(item.repository))} prefetch={false} className="font-mono hover:text-primary hover:underline">
               {item.repository}
             </Link>
           </RepoHover>

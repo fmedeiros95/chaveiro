@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { statCardClass, StatContent } from "@/components/layout/stat-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { repoHref } from "@/features/explorer/lib/paths";
+import { repoHref, repoFromFullName } from "@/features/explorer/lib/paths";
 import type { ActionResult } from "@/lib/action-result";
 import { fetchAllAction, fetchCloneAction, openCloneAction, pullCloneAction, saveProjectsDirAction } from "../actions";
 import type { LocalClone } from "../server/clones";
@@ -128,10 +128,10 @@ function CloneRow({ clone }: { clone: LocalClone }) {
           aria-hidden
           className={`size-2 shrink-0 rounded-full ${clone.error ? "bg-destructive" : isPending(clone) ? "bg-amber-500" : clone.behind ? "bg-primary" : "bg-emerald-500"}`}
         />
-        <div className="min-w-48 flex-1">
+        <div className="min-w-0 flex-1 basis-48">
           <p className="truncate text-sm font-medium">
             {clone.githubId ? (
-              <Link href={repoHref(clone.githubId)} prefetch={false} className="hover:text-primary hover:underline">
+              <Link href={repoHref(repoFromFullName(clone.fullName ?? ""))} prefetch={false} className="hover:text-primary hover:underline">
                 {title}
               </Link>
             ) : (
@@ -144,7 +144,7 @@ function CloneRow({ clone }: { clone: LocalClone }) {
           <GitBranch className="size-3 shrink-0" />
           <span className="truncate">{clone.branch}</span>
         </span>
-        <span className="flex w-44 justify-end gap-2 text-xs tabular-nums">
+        <span className="flex justify-end gap-2 text-xs tabular-nums sm:w-44">
           {clone.changes > 0 && <span className="text-amber-500">{clone.changes} alterado(s)</span>}
           {clone.ahead > 0 && (
             <Tip label="Commits para enviar (push)">

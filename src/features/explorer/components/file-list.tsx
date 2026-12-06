@@ -7,16 +7,16 @@ import Link from "next/link";
 import { LinkPending } from "@/components/layout/link-pending";
 import { Bone } from "@/components/layout/skeleton";
 import { formatDate, formatSize, timeAgo } from "@/lib/format";
-import { repoHref } from "../lib/paths";
+import { repoHref, type RepoName } from "../lib/paths";
 import type { Entry, LastCommits } from "../server/explorer";
 import { Avatar } from "@/components/ui/avatar";
 import { Empty, panel } from "./panel";
 
 const ICONS = { dir: Folder, file: File, symlink: Link2, submodule: Package };
 
-type Props = { id: number; branch: string; path: string; entries: Entry[]; commits: LastCommits | null; now: number; loading?: boolean };
+type Props = { repoName: RepoName; branch: string; path: string; entries: Entry[]; commits: LastCommits | null; now: number; loading?: boolean };
 
-export function FileList({ id, branch, path, entries, commits, now, loading }: Props) {
+export function FileList({ repoName, branch, path, entries, commits, now, loading }: Props) {
   if (entries.length === 0) return <Empty>Não há arquivos aqui.</Empty>;
   const parent = path.split("/").slice(0, -1).join("/");
   const latest = commits?.folder;
@@ -34,12 +34,12 @@ export function FileList({ id, branch, path, entries, commits, now, loading }: P
         <div className="flex items-center gap-2 border-b bg-muted/50 px-4 py-2 text-sm">
           <Avatar login={latest.login} name={latest.author} />
           <span className="font-medium">{latest.author}</span>
-          <Link href={repoHref(id, { ref: branch, commit: latest.sha })} prefetch={false} className="min-w-0 flex-1 truncate text-muted-foreground hover:text-primary hover:underline">
+          <Link href={repoHref(repoName, { ref: branch, commit: latest.sha })} prefetch={false} className="min-w-0 flex-1 truncate text-muted-foreground hover:text-primary hover:underline">
             {latest.message}
           </Link>
           <span className="font-mono text-xs text-muted-foreground">{latest.sha.slice(0, 7)}</span>
           <span className="text-xs text-muted-foreground">{timeAgo(latest.date, now)}</span>
-          <Link href={repoHref(id, { ref: branch, tab: "commits", path })} prefetch={false} className="text-xs text-primary hover:underline">
+          <Link href={repoHref(repoName, { ref: branch, tab: "commits", path })} prefetch={false} className="text-xs text-primary hover:underline">
             {latest.total} commits
           </Link>
         </div>
@@ -47,7 +47,7 @@ export function FileList({ id, branch, path, entries, commits, now, loading }: P
       <ul className="divide-y">
         {path && (
           <li>
-            <Link className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted" href={repoHref(id, { ref: branch, path: parent })} aria-label="Pasta acima">
+            <Link className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted" href={repoHref(repoName, { ref: branch, path: parent })} aria-label="Pasta acima">
               <Folder className="size-4 text-primary" /> ..
             </Link>
           </li>
@@ -57,7 +57,7 @@ export function FileList({ id, branch, path, entries, commits, now, loading }: P
           const commit = commits?.byPath.get(entry.path);
           return (
             <li key={entry.path} className="grid grid-cols-[minmax(0,1fr)_4rem] items-center gap-3 px-4 py-2 text-sm hover:bg-muted/60 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_6rem_4rem]">
-              <Link className="flex min-w-0 items-center gap-3 hover:text-primary" href={repoHref(id, { ref: branch, path: entry.path })} prefetch={false}>
+              <Link className="flex min-w-0 items-center gap-3 hover:text-primary" href={repoHref(repoName, { ref: branch, path: entry.path })} prefetch={false}>
                 <Icon className={`size-4 shrink-0 ${entry.type === "dir" ? "text-primary" : "text-muted-foreground"}`} />
                 <span className="truncate">{entry.name}</span>
                 <LinkPending />
@@ -68,7 +68,7 @@ export function FileList({ id, branch, path, entries, commits, now, loading }: P
                   <HoverCard>
                     <HoverCardTrigger
                       delay={350}
-                      render={<Link href={repoHref(id, { ref: branch, commit: commit.sha })} prefetch={false} className="block truncate text-xs text-muted-foreground hover:text-primary hover:underline" />}
+                      render={<Link href={repoHref(repoName, { ref: branch, commit: commit.sha })} prefetch={false} className="block truncate text-xs text-muted-foreground hover:text-primary hover:underline" />}
                     >
                       {commit.message}
                     </HoverCardTrigger>

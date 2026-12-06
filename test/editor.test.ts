@@ -62,8 +62,8 @@ describe("árvore do editor", () => {
   });
 
   it("monta o link do editor", () => {
-    expect(editorHref(5)).toBe("/editor/5");
-    expect(editorHref(5, { ref: "feat/x", path: "src/a b.ts" })).toBe("/editor/5?ref=feat%2Fx&path=src%2Fa+b.ts");
+    expect(editorHref({ owner: "acme", name: "api" })).toBe("/acme/api/editor");
+    expect(editorHref({ owner: "acme", name: "api" }, { ref: "feat/x", path: "src/a b.ts" })).toBe("/acme/api/editor/src/a%20b.ts?ref=feat%2Fx");
   });
 });
 

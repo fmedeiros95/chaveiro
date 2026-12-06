@@ -23,8 +23,8 @@ export function RepositoryRow({ repository, accounts, favorite, now }: Props) {
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-sm">
           <RepoHover id={repository.githubId}>
-            <Link href={repoHref(repository.githubId)} prefetch={false} className="truncate hover:text-primary hover:underline">
-              <span className="text-muted-foreground">{repository.owner}/</span>
+            <Link href={repoHref(repository)} prefetch={false} className="truncate hover:text-primary hover:underline">
+              <span className="hidden text-muted-foreground sm:inline">{repository.owner}/</span>
               <span className="font-medium">{repository.name}</span>
             </Link>
           </RepoHover>
@@ -41,7 +41,7 @@ export function RepositoryRow({ repository, accounts, favorite, now }: Props) {
         </p>
         <p className="truncate text-xs text-muted-foreground">{repository.description ?? "Sem descrição"}</p>
       </div>
-      <span className="hidden w-28 items-center gap-1.5 text-xs text-muted-foreground sm:flex">
+      <span className="hidden w-28 items-center gap-1.5 text-xs text-muted-foreground lg:flex">
         {repository.language && (
           <>
             <span className="size-2 shrink-0 rounded-full" style={{ background: languageColor(repository.language) }} />
@@ -49,7 +49,7 @@ export function RepositoryRow({ repository, accounts, favorite, now }: Props) {
           </>
         )}
       </span>
-      <span className="hidden w-24 text-right text-xs text-muted-foreground tabular-nums md:block">
+      <span className="hidden w-24 text-right text-xs text-muted-foreground tabular-nums lg:block">
         {repository.pushedAt ? <TimeAgo iso={repository.pushedAt} now={now} /> : "sem push"}
       </span>
       {accounts.size > 1 && (

@@ -32,7 +32,7 @@ export function SearchSelect({ options, value, defaultValue, onChange, name, lab
       <Combobox.Trigger
         type="button"
         aria-label={label}
-        className="flex h-9 max-w-72 min-w-44 items-center gap-2 rounded-lg border bg-card px-2.5 hover:bg-muted data-popup-open:bg-muted"
+        className="flex h-9 max-w-72 min-w-0 items-center gap-2 sm:min-w-44 rounded-lg border bg-card px-2.5 hover:bg-muted data-popup-open:bg-muted"
       >
         {pending ? <LoaderCircle className="size-3.5 shrink-0 animate-spin text-primary" aria-label="Carregando" /> : icon}
         <span className={`min-w-0 flex-1 truncate text-left ${font}`}>

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { findRepositoryRecords } from "@/features/repositories/server/repository-store";
 import { z } from "zod";
 import { expire } from "@/server/cache";
 import { clearMemo } from "@/server/memo";
@@ -17,7 +18,8 @@ async function act(githubId: number, work: () => Promise<void>): Promise<ActionR
   const result = await toActionResult(work);
   expire("inbox");
   clearMemo();
-  revalidatePath(`/repo/${Number(githubId)}`);
+  const record = findRepositoryRecords(Number(githubId))[0];
+  if (record) revalidatePath(`/${record.owner}/${record.name}`, "layout");
   return result;
 }
 

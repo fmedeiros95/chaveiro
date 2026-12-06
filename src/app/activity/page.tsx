@@ -14,10 +14,10 @@ const PERIODS = [
   { days: 30, label: "30 dias" },
 ];
 
-export default async function ActivityPage({ searchParams }: PageProps<"/atividade">) {
+export default async function ActivityPage({ searchParams }: PageProps<"/activity">) {
   await connection();
   const query = await searchParams;
-  const days = PERIODS.find((p) => String(p.days) === query.dias)?.days ?? 7;
+  const days = PERIODS.find((p) => String(p.days) === query.days)?.days ?? 7;
 
   return (
     <main className="mx-auto grid w-full max-w-5xl grid-cols-1 content-start gap-4 px-4 py-6">
@@ -26,7 +26,7 @@ export default async function ActivityPage({ searchParams }: PageProps<"/ativida
           {PERIODS.map((p) => (
             <Link
               key={p.days}
-              href={`/atividade?dias=${p.days}`}
+              href={`/activity?days=${p.days}`}
               aria-current={p.days === days ? "page" : undefined}
               className="flex items-center gap-1 rounded-md px-3 py-1 text-xs font-medium text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground"
             >
