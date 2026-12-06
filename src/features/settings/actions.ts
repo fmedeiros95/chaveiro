@@ -22,7 +22,7 @@ export async function saveCodeThemeAction(theme: string): Promise<ActionResult> 
     writeSetting("code_theme", z.enum(Object.keys(CODE_THEMES) as [string, ...string[]]).parse(theme));
   });
   // A aba Arquivos pinta o código no servidor com o tema escolhido.
-  revalidatePath("/repo", "layout");
+  revalidatePath("/repos", "layout");
   revalidatePath("/ajustes");
   return result;
 }

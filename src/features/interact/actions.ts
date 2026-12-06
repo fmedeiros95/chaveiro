@@ -17,7 +17,7 @@ async function act(githubId: number, work: () => Promise<void>): Promise<ActionR
   const result = await toActionResult(work);
   expire("inbox");
   clearMemo();
-  revalidatePath(`/repo/${Number(githubId)}`);
+  revalidatePath(`/repos/${Number(githubId)}`);
   return result;
 }
 

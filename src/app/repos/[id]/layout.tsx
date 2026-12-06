@@ -21,7 +21,7 @@ import { timeAgo } from "@/lib/format";
 const ROLE = { admin: "administra", write: "escreve", read: "só lê" };
 const chip = "flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5";
 
-export default async function RepositoryLayout({ params, children }: LayoutProps<"/repo/[id]">) {
+export default async function RepositoryLayout({ params, children }: LayoutProps<"/repos/[id]">) {
   const id = Number((await params).id);
   // Dono e nome vêm do banco, nunca da URL.
   const records = Number.isSafeInteger(id) ? findRepositoryRecords(id) : [];
