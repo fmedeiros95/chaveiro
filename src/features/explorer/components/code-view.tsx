@@ -10,10 +10,11 @@ export async function CodeView({ text, filename }: { text: string; filename: str
   const lang = guess in bundledLanguages && text.length <= MAX_HIGHLIGHT ? guess : "text";
   const code = text.replace(/\n$/, "");
   // O mesmo tema do editor; "sistema" troca entre claro e escuro só com CSS.
-  const system = codeTheme() === "sistema";
+  const theme = codeTheme();
+  const system = theme === "sistema";
   const html = system
     ? await codeToHtml(code, { lang, themes: { light: "github-light", dark: "github-dark" }, defaultColor: false })
-    : await codeToHtml(code, { lang, theme: MONOKAI_VIBRANT });
+    : await codeToHtml(code, { lang, theme: theme === "monokai-vibrant" ? MONOKAI_VIBRANT : theme });
   // O shiki escapa o conteúdo do arquivo antes de gerar o HTML.
   return <div className={system ? "code-view dual" : "code-view"} dangerouslySetInnerHTML={{ __html: html }} />;
 }
