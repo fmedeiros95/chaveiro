@@ -224,7 +224,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
   const current = active ? files[active] : undefined;
   const activeChange = active ? changed.get(active) : undefined;
   const showDiff = diff && activeChange === "modified" && current?.status === "text";
-  const backHref = repoHref(id, { ref: gitRef, path: active ?? (initialPath || undefined) });
+  const backHref = repoHref({ owner, name }, { ref: gitRef, path: active ?? (initialPath || undefined) });
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
@@ -237,7 +237,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
         <SearchSelect
           options={branches.includes(gitRef) ? branches : [gitRef, ...branches]}
           value={gitRef}
-          onChange={(next) => next !== gitRef && leave(editorHref(id, { ref: next }))}
+          onChange={(next) => next !== gitRef && leave(editorHref({ owner, name }, { ref: next }))}
           label={`Branch atual: ${gitRef}. Trocar de branch`}
           placeholder="Buscar branch…"
           noun="branches"
@@ -380,7 +380,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
                 setDeleted(new Set());
                 setDiff(false);
                 // Árvore nova do GitHub, já com o commit como base do próximo.
-                if (isNew) router.push(editorHref(id, { ref: branch, path: active ?? undefined }));
+                if (isNew) router.push(editorHref({ owner, name }, { ref: branch, path: active ?? undefined }));
                 else router.refresh();
               }}
             />

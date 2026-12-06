@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Bone, CommentsSkeleton, DiffSkeleton } from "@/components/layout/skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { timeAgo } from "@/lib/format";
-import { repoHref } from "../lib/paths";
+import { repoHref, type RepoName } from "../lib/paths";
 import { PullActions } from "@/features/interact/components/pull-actions";
 import { actingAccounts } from "@/features/interact/server/accounts";
 import { listPullFiles, readChecks, readPull, readTimeline } from "../server/pull";
@@ -15,7 +15,7 @@ import { Empty, panel } from "./panel";
 import { Comment } from "./timeline";
 
 type Props = {
-  id: number;
+  id: number; repoName: RepoName;
   target: { accountId: number; owner: string; name: string };
   number: number;
   files: boolean;
@@ -29,7 +29,7 @@ const STATE = {
   closed: { label: "Fechado", style: "bg-destructive/15 text-destructive" },
 };
 
-export async function PullView({ id, target, number, files, now }: Props) {
+export async function PullView({ id, repoName, target, number, files, now }: Props) {
   const pull = await readPull(target, number);
   const state = STATE[pull.state];
   const repo = { owner: target.owner, name: target.name, branch: pull.to };
@@ -57,10 +57,10 @@ export async function PullView({ id, target, number, files, now }: Props) {
         </a>
       </div>
       <nav aria-label="Seções do pull request" className="flex gap-4 border-b">
-        <Link href={repoHref(id, { tab: "prs", pull: number })} aria-current={files ? undefined : "page"} className={tab}>
+        <Link href={repoHref(repoName, { tab: "prs", pull: number })} aria-current={files ? undefined : "page"} className={tab}>
           Conversa
         </Link>
-        <Link href={repoHref(id, { tab: "prs", pull: number, view: "arquivos" })} aria-current={files ? "page" : undefined} className={tab}>
+        <Link href={repoHref(repoName, { tab: "prs", pull: number, view: "files" })} aria-current={files ? "page" : undefined} className={tab}>
           Arquivos <span className="text-xs">{pull.changedFiles}</span>{" "}
           <span className="text-xs text-emerald-500">+{pull.additions}</span>{" "}
           <span className="text-xs text-destructive">-{pull.deletions}</span>

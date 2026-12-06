@@ -13,7 +13,7 @@ export async function saveAutomationAction(minutes: number, notifications: boole
     writeSetting("sync_minutes", String(value));
     writeSetting("notifications", z.boolean().parse(notifications) ? "on" : "off");
   });
-  revalidatePath("/ajustes");
+  revalidatePath("/settings");
   return result;
 }
 
@@ -22,8 +22,8 @@ export async function saveCodeThemeAction(theme: string): Promise<ActionResult> 
     writeSetting("code_theme", z.enum(Object.keys(CODE_THEMES) as [string, ...string[]]).parse(theme));
   });
   // A aba Arquivos pinta o código no servidor com o tema escolhido.
-  revalidatePath("/repos", "layout");
-  revalidatePath("/ajustes");
+  revalidatePath("/", "layout");
+  revalidatePath("/settings");
   return result;
 }
 

@@ -40,7 +40,7 @@ export async function commitAction(input: z.input<typeof commitInput>) {
     commit = await commitFiles({ githubId, accountId }, rest);
   });
   clearMemo();
-  revalidatePath(`/repos/${githubId}`);
-  revalidatePath(`/editor/${githubId}`);
+  const record = findRepositoryRecords(githubId)[0];
+  if (record) revalidatePath(`/${record.owner}/${record.name}`, "layout");
   return { ...result, commit };
 }

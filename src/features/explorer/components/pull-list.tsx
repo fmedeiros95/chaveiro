@@ -7,23 +7,23 @@ import { LoadMore, useRemotePages, type Page } from "@/components/layout/infinit
 import { LinkPending } from "@/components/layout/link-pending";
 import { timeAgo } from "@/lib/format";
 import { loadPullsAction } from "../actions";
-import { repoHref } from "../lib/paths";
+import { repoHref, type RepoName } from "../lib/paths";
 import type { PullRequest } from "../server/explorer";
 import { Empty, panel } from "./panel";
 
-type Props = { id: number; branch: string; initial: Page<PullRequest>; closed: boolean; now: number };
+type Props = { id: number; repoName: RepoName; branch: string; initial: Page<PullRequest>; closed: boolean; now: number };
 
-export function PullList({ id, branch, initial, closed, now }: Props) {
+export function PullList({ id, repoName, branch, initial, closed, now }: Props) {
   const load = useCallback((page: number) => loadPullsAction(id, closed, page), [id, closed]);
   const { items: pulls, hasMore, loading, error, more } = useRemotePages(initial, load);
   const filter = "rounded-md px-3 py-1 text-xs font-medium text-muted-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
   return (
     <div className="grid gap-3">
       <nav aria-label="Estado" className="flex gap-1">
-        <Link href={repoHref(id, { ref: branch, tab: "prs" })} aria-current={closed ? undefined : "page"} className={filter}>
+        <Link href={repoHref(repoName, { ref: branch, tab: "prs" })} aria-current={closed ? undefined : "page"} className={filter}>
           Abertos <LinkPending />
         </Link>
-        <Link href={repoHref(id, { ref: branch, tab: "prs", state: "closed" })} aria-current={closed ? "page" : undefined} className={filter}>
+        <Link href={repoHref(repoName, { ref: branch, tab: "prs", state: "closed" })} aria-current={closed ? "page" : undefined} className={filter}>
           Fechados <LinkPending />
         </Link>
       </nav>
@@ -43,7 +43,7 @@ export function PullList({ id, branch, initial, closed, now }: Props) {
               <li key={pull.number} className="flex gap-3 px-4 py-2.5">
                 <Icon className={`mt-0.5 size-4 shrink-0 ${color}`} aria-label={label} />
                 <div className="min-w-0">
-                  <Link href={repoHref(id, { tab: "prs", pull: pull.number })} prefetch={false} className="text-sm font-medium hover:text-primary hover:underline">
+                  <Link href={repoHref(repoName, { tab: "prs", pull: pull.number })} prefetch={false} className="text-sm font-medium hover:text-primary hover:underline">
                     {pull.title} <span className="inline-block align-middle"><LinkPending /></span>
                   </Link>
                   <p className="text-xs break-all text-muted-foreground">

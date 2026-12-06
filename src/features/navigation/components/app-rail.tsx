@@ -6,15 +6,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OPEN_PALETTE_EVENT } from "./command-palette";
 
+// Primeiro segmento que é uma tela do app; qualquer outro é o dono de um repositório (/dono/repo).
+const APP_PATHS = ["repos", "clones", "pending", "search", "activity", "cleanup", "settings"];
+const isRepoPath = (p: string) => {
+  const [first, second] = p.split("/").slice(1);
+  return Boolean(first && second && !APP_PATHS.includes(first));
+};
+
 const ITEMS = [
   { href: "/", hint: "Feed e contribuições", label: "Início", Icon: House, active: (p: string) => p === "/" },
-  { href: "/repos", hint: "Todos os repositórios", label: "Repos", Icon: KeyRound, active: (p: string) => p.startsWith("/repo") },
+  { href: "/repos", hint: "Todos os repositórios", label: "Repos", Icon: KeyRound, active: (p: string) => p === "/repos" || isRepoPath(p) },
   { href: "/clones", hint: "O que está na sua máquina", label: "Clones", Icon: FolderGit2, active: (p: string) => p.startsWith("/clones") },
-  { href: "/pendencias", hint: "Revisões, PRs e issues esperando", label: "Pendências", Icon: GitPullRequest, active: (p: string) => p.startsWith("/pendencias") },
-  { href: "/busca", hint: "Buscar dentro do código", label: "Código", Icon: Code, active: (p: string) => p.startsWith("/busca") },
-  { href: "/atividade", hint: "Commits por período", label: "Atividade", Icon: Activity, active: (p: string) => p.startsWith("/atividade") },
-  { href: "/faxina", hint: "O que está parado ou esquecido", label: "Faxina", Icon: Sparkles, active: (p: string) => p.startsWith("/faxina") },
-  { href: "/ajustes", hint: "Sincronização, notificações e tokens", label: "Ajustes", Icon: Settings, active: (p: string) => p.startsWith("/ajustes") },
+  { href: "/pending", hint: "Revisões, PRs e issues esperando", label: "Pendências", Icon: GitPullRequest, active: (p: string) => p.startsWith("/pending") },
+  { href: "/search", hint: "Buscar dentro do código", label: "Código", Icon: Code, active: (p: string) => p.startsWith("/search") },
+  { href: "/activity", hint: "Commits por período", label: "Atividade", Icon: Activity, active: (p: string) => p.startsWith("/activity") },
+  { href: "/cleanup", hint: "O que está parado ou esquecido", label: "Faxina", Icon: Sparkles, active: (p: string) => p.startsWith("/cleanup") },
+  { href: "/settings", hint: "Sincronização, notificações e tokens", label: "Ajustes", Icon: Settings, active: (p: string) => p.startsWith("/settings") },
 ];
 
 const item =

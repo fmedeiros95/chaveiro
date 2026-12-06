@@ -15,7 +15,7 @@ export function RepoRows({ repositories, now }: { repositories: Repository[]; no
         <li key={repo.githubId} className="flex items-center gap-3 px-4 py-2 text-sm">
           <span className="min-w-0 flex-1 truncate">
             <RepoHover id={repo.githubId}>
-              <Link href={repoHref(repo.githubId)} prefetch={false} className="hover:text-primary hover:underline">
+              <Link href={repoHref(repo)} prefetch={false} className="hover:text-primary hover:underline">
                 {repo.owner}/{repo.name}
               </Link>
             </RepoHover>

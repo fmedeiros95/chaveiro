@@ -5,27 +5,27 @@ import { readSnapshot } from "@/features/editor/server/editor";
 import { toSegments } from "@/features/explorer/lib/paths";
 import { defaultBranch, listBranches } from "@/features/explorer/server/explorer";
 import { actingAccounts } from "@/features/interact/server/accounts";
-import { findRepositoryRecords } from "@/features/repositories/server/repository-store";
+import { findRepositoryRecordsByName } from "@/features/repositories/server/repository-store";
 import { codeTheme } from "@/features/settings/server/settings-store";
 import { GitHubError } from "@/server/github/client";
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
-function repository(raw: string) {
-  const id = Number(raw);
-  // Dono e nome vêm do banco, nunca da URL.
-  const repo = Number.isSafeInteger(id) ? findRepositoryRecords(id)[0] : undefined;
-  return repo && { id, repo, target: { accountId: repo.accountId, owner: repo.owner, name: repo.name } };
+function repository(owner: string, name: string) {
+  // A URL só diz qual registro: dono e nome exibidos vêm do banco.
+  const repo = findRepositoryRecordsByName(owner, name)[0];
+  return repo && { id: repo.githubId, repo, target: { accountId: repo.accountId, owner: repo.owner, name: repo.name } };
 }
 
-export async function generateMetadata({ params }: PageProps<"/editor/[id]/[[...path]]">): Promise<Metadata> {
-  const found = repository((await params).id);
+export async function generateMetadata({ params }: PageProps<"/[owner]/[repo]/editor/[[...path]]">): Promise<Metadata> {
+  const { owner, repo } = await params;
+  const found = repository(owner, repo);
   return { title: found ? `${found.repo.owner}/${found.repo.name} · Editor · Chaveiro` : "Chaveiro" };
 }
 
-export default async function EditorPage({ params, searchParams }: PageProps<"/editor/[id]/[[...path]]">) {
-  const { id: rawId, path: segments = [] } = await params;
-  const found = repository(rawId);
+export default async function EditorPage({ params, searchParams }: PageProps<"/[owner]/[repo]/editor/[[...path]]">) {
+  const { owner, repo: name, path: segments = [] } = await params;
+  const found = repository(owner, name);
   if (!found) notFound();
   const { id, repo, target } = found;
   const query = await searchParams;

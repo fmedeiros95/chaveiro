@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { editorHref, parseRepoSegments } from "@/features/explorer/lib/paths";
+import { editorHref, parseRepoSegments, type RepoName } from "@/features/explorer/lib/paths";
 
 const decode = (segment: string) => {
   try {
@@ -13,12 +13,12 @@ const decode = (segment: string) => {
 };
 
 /** Como no GitHub: "." em qualquer tela do repositório abre o editor no mesmo lugar. */
-export function EditorShortcut({ id }: { id: number }) {
+export function EditorShortcut({ repo }: { repo: RepoName }) {
   const router = useRouter();
   const pathname = usePathname();
   const query = useSearchParams();
   const route = parseRepoSegments(pathname.split("/").slice(3).map(decode));
-  const href = editorHref(id, {
+  const href = editorHref(repo, {
     ref: route?.view === "commit" ? route.sha : (query.get("ref") ?? undefined),
     path: route?.view === "files" ? route.path : (query.get("path") ?? undefined),
   });

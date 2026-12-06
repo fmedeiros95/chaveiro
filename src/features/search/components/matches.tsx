@@ -4,7 +4,7 @@ import { FileCode } from "lucide-react";
 import Link from "next/link";
 import { useCallback } from "react";
 import { LoadMore, useRemotePages, type Page } from "@/components/layout/infinite";
-import { repoHref } from "@/features/explorer/lib/paths";
+import { repoHref, repoFromFullName } from "@/features/explorer/lib/paths";
 import { loadMatchesAction } from "../actions";
 import type { Match } from "../server/code-search";
 
@@ -21,7 +21,7 @@ export function Matches({ initial, owner, terms }: { initial: Page<Match>; owner
             <span className="min-w-0 flex-1 break-all">
               <span className="text-muted-foreground">{match.repository}/</span>
               {match.githubId ? (
-                <Link href={repoHref(match.githubId, { path: match.path })} prefetch={false} className="font-medium hover:text-primary hover:underline">
+                <Link href={repoHref(repoFromFullName(match.repository), { path: match.path })} prefetch={false} className="font-medium hover:text-primary hover:underline">
                   {match.path}
                 </Link>
               ) : (

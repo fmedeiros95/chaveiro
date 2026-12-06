@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Fragment, Suspense } from "react";
 import { Bone } from "@/components/layout/skeleton";
 import { buttonVariants } from "@/components/ui/button";
-import { editorHref, repoHref, toSegments } from "../lib/paths";
+import { editorHref, repoHref, toSegments, type RepoName } from "../lib/paths";
 import { lastCommits, listLanguages, readContent, type Entry, type LastCommits } from "../server/explorer";
 import { FileList } from "./file-list";
 import { FileView } from "./file-view";
@@ -11,7 +11,7 @@ import { LanguageBar } from "./language-bar";
 import { Markdown } from "./markdown";
 
 type Target = { accountId: number; owner: string; name: string };
-type Props = { id: number; target: Target; branch: string; path: string; now: number };
+type Props = { id: number; repoName: RepoName; target: Target; branch: string; path: string; now: number };
 
 /** Detalhes extras não podem derrubar a página: sem eles, a lista aparece igual. */
 function optional<T>(work: Promise<T>): Promise<T | null> {
@@ -28,7 +28,7 @@ async function Languages({ data }: { data: Promise<Record<string, number> | null
   return languages && <LanguageBar languages={languages} />;
 }
 
-async function ListWithCommits({ data, ...props }: { id: number; branch: string; path: string; entries: Entry[]; now: number; data: Pending }) {
+async function ListWithCommits({ data, ...props }: { id: number; repoName: RepoName; branch: string; path: string; entries: Entry[]; now: number; data: Pending }) {
   return <FileList {...props} commits={await data} />;
 }
 
@@ -36,7 +36,7 @@ async function ViewWithCommit({ data, ...props }: Omit<React.ComponentProps<type
   return <FileView {...props} commits={await data} />;
 }
 
-export async function FilesTab({ id, target, branch, path, now }: Props) {
+export async function FilesTab({ id, repoName, target, branch, path, now }: Props) {
   const content = await readContent(target, path, branch);
   const segments = toSegments(path);
   const clean = segments.join("/");
@@ -47,7 +47,7 @@ export async function FilesTab({ id, target, branch, path, now }: Props) {
   const commits = optional<LastCommits>(lastCommits(target, branch, clean, entries.map((e) => e.path)));
   const languages = content.kind === "dir" && !clean ? optional(listLanguages(target)) : null;
   const readmeContent = readme ? await readContent(target, readme.path, branch) : null;
-  const list = { id, branch, path: clean, entries, now };
+  const list = { id, repoName, branch, path: clean, entries, now };
 
   return (
     <>
@@ -59,13 +59,13 @@ export async function FilesTab({ id, target, branch, path, now }: Props) {
       <div className="flex items-center gap-3">
         {segments.length > 0 ? (
           <nav aria-label="Caminho" className="flex flex-wrap items-center gap-1 font-mono text-xs">
-            <Link href={repoHref(id, { ref: branch })} className="text-primary hover:underline">
+            <Link href={repoHref(repoName, { ref: branch })} className="text-primary hover:underline">
               {target.name}
             </Link>
             {segments.map((segment, index) => (
               <Fragment key={index}>
                 <span className="text-muted-foreground">/</span>
-                <Link href={repoHref(id, { ref: branch, path: segments.slice(0, index + 1).join("/") })} className="hover:underline">
+                <Link href={repoHref(repoName, { ref: branch, path: segments.slice(0, index + 1).join("/") })} className="hover:underline">
                   {segment}
                 </Link>
               </Fragment>
@@ -75,7 +75,7 @@ export async function FilesTab({ id, target, branch, path, now }: Props) {
           <span className="flex-1" />
         )}
         <Link
-          href={editorHref(id, { ref: branch, path: clean || undefined })}
+          href={editorHref(repoName, { ref: branch, path: clean || undefined })}
           prefetch={false}
           title='Abrir no editor (tecla ".")'
           className={`ml-auto ${buttonVariants({ variant: "outline", size: "sm" })}`}
@@ -96,8 +96,8 @@ export async function FilesTab({ id, target, branch, path, now }: Props) {
           )}
         </>
       ) : (
-        <Suspense key={`${branch}:${clean}`} fallback={<FileView id={id} branch={branch} path={clean} content={content} commits={null} now={now} />}>
-          <ViewWithCommit id={id} branch={branch} path={clean} content={content} data={commits} now={now} />
+        <Suspense key={`${branch}:${clean}`} fallback={<FileView repoName={repoName} branch={branch} path={clean} content={content} commits={null} now={now} />}>
+          <ViewWithCommit repoName={repoName} branch={branch} path={clean} content={content} data={commits} now={now} />
         </Suspense>
       )}
     </>
