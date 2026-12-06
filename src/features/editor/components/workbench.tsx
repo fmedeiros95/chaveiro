@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Segmented } from "@/components/ui/segmented";
 import { editorHref, repoHref } from "@/features/explorer/lib/paths";
@@ -501,24 +502,27 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
             <span className="hidden sm:inline">{cursor.language}</span>
           </>
         )}
-        <select
-          aria-label="Tema do código"
+        <Select
+          items={CODE_THEMES}
           value={codeTheme}
-          onChange={(e) => {
-            const next = toCodeTheme(e.target.value);
-            setCodeTheme(next);
+          onValueChange={(next) => {
+            const chosen = toCodeTheme(next);
+            setCodeTheme(chosen);
             // Vale também para a aba Arquivos; se falhar, o editor já trocou mesmo assim.
-            void saveCodeThemeAction(next).then((r) => !r.ok && console.error(r.error));
+            void saveCodeThemeAction(chosen).then((r) => !r.ok && console.error(r.error));
           }}
-          title="Tema do código"
-          className="cursor-pointer bg-transparent outline-none [&>option]:text-foreground"
         >
-          {Object.entries(CODE_THEMES).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger aria-label="Tema do código" title="Tema do código" className="h-6 gap-1 px-1 text-[11px] text-primary-foreground hover:bg-primary-foreground/10">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(CODE_THEMES).map(([value, label]) => (
+              <SelectItem key={value} value={value} className="text-xs">
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </footer>
     </div>
   );
