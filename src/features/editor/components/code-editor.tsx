@@ -112,7 +112,7 @@ export function CodeEditor({ path, text, original, readOnly, theme, onChange, on
   // "Seguir o sistema" acompanha o claro/escuro do sistema enquanto o editor está aberto.
   useEffect(() => {
     const scheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => applyTheme(highlighter, shikiThemeName(theme, scheme.matches));
+    const apply = () => void applyTheme(highlighter, shikiThemeName(theme, scheme.matches)).catch(console.error);
     apply();
     if (theme !== "sistema") return;
     scheme.addEventListener("change", apply);

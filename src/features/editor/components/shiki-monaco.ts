@@ -1,5 +1,5 @@
 import * as monaco from "monaco-editor";
-import { bundledLanguages, createHighlighter, type BundledLanguage, type ThemeRegistrationResolved } from "shiki";
+import { bundledLanguages, createHighlighter, type BundledLanguage, type BundledTheme, type ThemeRegistrationResolved } from "shiki";
 import { EncodedTokenMetadata, INITIAL, type StateStack } from "shiki/textmate";
 import { MONOKAI_VIBRANT } from "../lib/code-theme";
 
@@ -70,8 +70,14 @@ function toMonacoTheme(theme: ThemeRegistrationResolved, colorMap: string[]): mo
 const registered = new Map<string, BundledLanguage>();
 const loading = new Set<string>();
 
+let wanted = "";
+
 /** Troca o tema e repinta tudo: o número de cada cor muda de um tema para outro. */
-export function applyTheme(highlighter: Highlighter, name: string) {
+export async function applyTheme(highlighter: Highlighter, name: string) {
+  wanted = name;
+  // Tema do shiki baixado só na primeira escolha; se o dono já trocou de novo, esta troca não vale.
+  if (!highlighter.getLoadedThemes().includes(name)) await highlighter.loadTheme(name as BundledTheme);
+  if (wanted !== name) return;
   const { theme, colorMap } = highlighter.setTheme(name);
   monaco.editor.defineTheme(name, toMonacoTheme(theme, colorMap));
   monaco.editor.setTheme(name);
