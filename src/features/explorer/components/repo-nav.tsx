@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { LinkPending } from "@/components/layout/link-pending";
-import { parseRepoSegments, repoHref, tabOf, type RepoTab } from "../lib/paths";
+import { parseRepoSegments, repoHref, tabOf, type RepoTab, type RepoName } from "../lib/paths";
 import { BranchSelect } from "./branch-select";
 
 const TABS: { value: RepoTab | undefined; label: string }[] = [
@@ -23,10 +23,10 @@ const decode = (segment: string) => {
 };
 
 /** Fica no layout: abas e seletor não são redesenhados a cada navegação. */
-export function RepoNav({ id, branches, defaultBranch }: { id: number; branches: string[]; defaultBranch: string }) {
+export function RepoNav({ repoName, branches, defaultBranch }: { repoName: RepoName; branches: string[]; defaultBranch: string }) {
   const pathname = usePathname();
   const ref = useSearchParams().get("ref");
-  // pathname = /repos/[id]/...: os três primeiros segmentos vazio, "repos" e o id.
+  // pathname = /dono/repo/...: os dois primeiros segmentos são o dono e o nome.
   const route = parseRepoSegments(pathname.split("/").slice(3).map(decode));
   const tab = tabOf(route);
   const branch = ref ?? defaultBranch;
@@ -38,7 +38,7 @@ export function RepoNav({ id, branches, defaultBranch }: { id: number; branches:
         {TABS.map(({ value, label }) => (
           <Link
             key={label}
-            href={repoHref(id, { ref: ref ?? undefined, tab: value })}
+            href={repoHref(repoName, { ref: ref ?? undefined, tab: value })}
             aria-current={tab === value ? "page" : undefined}
             className="flex items-center gap-1.5 border-b-2 border-transparent px-1 pb-2 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-foreground"
           >
@@ -49,7 +49,7 @@ export function RepoNav({ id, branches, defaultBranch }: { id: number; branches:
       </nav>
       {showBranches && (
         <div className="pb-2">
-          <BranchSelect id={id} branches={branches} current={branch} tab={tab} />
+          <BranchSelect repoName={repoName} branches={branches} current={branch} tab={tab} />
         </div>
       )}
     </div>

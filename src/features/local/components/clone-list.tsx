@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { statCardClass, StatContent } from "@/components/layout/stat-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { repoHref } from "@/features/explorer/lib/paths";
+import { repoHref, repoFromFullName } from "@/features/explorer/lib/paths";
 import type { ActionResult } from "@/lib/action-result";
 import { fetchAllAction, fetchCloneAction, openCloneAction, pullCloneAction, saveProjectsDirAction } from "../actions";
 import type { LocalClone } from "../server/clones";
@@ -131,7 +131,7 @@ function CloneRow({ clone }: { clone: LocalClone }) {
         <div className="min-w-48 flex-1">
           <p className="truncate text-sm font-medium">
             {clone.githubId ? (
-              <Link href={repoHref(clone.githubId)} prefetch={false} className="hover:text-primary hover:underline">
+              <Link href={repoHref(repoFromFullName(clone.fullName ?? ""))} prefetch={false} className="hover:text-primary hover:underline">
                 {title}
               </Link>
             ) : (

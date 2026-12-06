@@ -4,7 +4,7 @@ import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { repoHref } from "@/features/explorer/lib/paths";
+import { repoHref, repoFromFullName } from "@/features/explorer/lib/paths";
 import { searchRepositories, type PaletteRepository } from "../lib-search";
 
 export const OPEN_PALETTE_EVENT = "chaveiro:palette";
@@ -39,7 +39,7 @@ export function CommandPalette({ repositories }: { repositories: PaletteReposito
   const go = (repo?: PaletteRepository) => {
     if (!repo) return;
     setOpen(false);
-    router.push(repoHref(repo.id));
+    router.push(repoHref(repoFromFullName(repo.fullName)));
   };
 
   function onKeyDown(event: React.KeyboardEvent) {

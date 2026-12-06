@@ -3,7 +3,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { CopyButton } from "@/features/clone/components/copy-button";
 import { formatDate, timeAgo } from "@/lib/format";
-import { parsePatch, repoHref } from "../lib/paths";
+import { parsePatch, repoHref, type RepoName } from "../lib/paths";
 import type { ChangedFile, CommitDetail } from "../server/explorer";
 import { Avatar } from "@/components/ui/avatar";
 import { panel } from "./panel";
@@ -18,7 +18,7 @@ const LINE = {
   context: "",
 };
 
-export function CommitView({ id, commit, now }: { id: number; commit: CommitDetail; now: number }) {
+export function CommitView({ repoName, commit, now }: { repoName: RepoName; commit: CommitDetail; now: number }) {
   return (
     <div className="grid grid-cols-1 gap-4">
       <section className={`${panel} grid gap-3 p-4`}>
@@ -39,12 +39,12 @@ export function CommitView({ id, commit, now }: { id: number; commit: CommitDeta
           )}
           <span className="ml-auto flex flex-wrap items-center gap-2">
             {commit.parents.map((parent) => (
-              <Link key={parent} href={repoHref(id, { commit: parent })} prefetch={false} className="font-mono text-xs text-primary hover:underline">
+              <Link key={parent} href={repoHref(repoName, { commit: parent })} prefetch={false} className="font-mono text-xs text-primary hover:underline">
                 pai {parent.slice(0, 7)}
               </Link>
             ))}
             <CopyButton text={commit.sha} label={commit.sha.slice(0, 7)} />
-            <Link href={repoHref(id, { ref: commit.sha })} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link href={repoHref(repoName, { ref: commit.sha })} className={buttonVariants({ variant: "outline", size: "sm" })}>
               Ver arquivos
             </Link>
             <a href={commit.url} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label="Abrir commit no GitHub">

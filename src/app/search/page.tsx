@@ -13,20 +13,20 @@ import { searchableOwners, searchCode, type Owner } from "@/features/search/serv
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
 
-export default async function SearchPage({ searchParams }: PageProps<"/busca">) {
+export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   await connection();
   const query = await searchParams;
   const terms = first(query.q).trim().slice(0, 200);
   const owners = searchableOwners();
-  const owner = owners.find((o) => o.login === first(query.dono)) ?? owners[0];
+  const owner = owners.find((o) => o.login === first(query.owner)) ?? owners[0];
 
   return (
     <main className="mx-auto grid w-full max-w-5xl grid-cols-1 content-start gap-4 px-4 py-6">
       <PageHeader icon={<Code />} title="Busca de código" description="Procura na branch padrão dos repositórios de um dono" />
-      <Form action="/busca" className="flex flex-wrap gap-2">
+      <Form action="/search" className="flex flex-wrap gap-2">
         <SearchSelect
           key={owner?.login}
-          name="dono"
+          name="owner"
           defaultValue={owner?.login}
           options={owners.map((o) => o.login)}
           label="Onde buscar"

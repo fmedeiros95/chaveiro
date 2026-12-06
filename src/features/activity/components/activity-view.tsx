@@ -9,7 +9,7 @@ import { statCardClass, StatContent } from "@/components/layout/stat-card";
 import { Segmented } from "@/components/ui/segmented";
 import { CopyButton } from "@/features/clone/components/copy-button";
 import { Avatar } from "@/components/ui/avatar";
-import { repoHref } from "@/features/explorer/lib/paths";
+import { repoHref, repoFromFullName } from "@/features/explorer/lib/paths";
 import { formatDate } from "@/lib/format";
 import { summarize, type ActivityCommit } from "../lib/summary";
 
@@ -55,7 +55,7 @@ export function ActivityView({ commits }: { commits: ActivityCommit[] }) {
             {items.map((c) => (
               <li key={`${c.repository}${c.sha}`} className="flex items-center gap-3 px-4 py-2 text-sm">
                 <Avatar login={c.author} />
-                <Link href={repoHref(c.githubId, { commit: c.sha })} prefetch={false} className="min-w-0 flex-1 truncate hover:text-primary hover:underline">
+                <Link href={repoHref(repoFromFullName(c.repository), { commit: c.sha })} prefetch={false} className="min-w-0 flex-1 truncate hover:text-primary hover:underline">
                   {c.message}
                 </Link>
                 <span className="max-w-64 truncate rounded-md bg-muted px-2 py-0.5 font-mono text-xs">{c.repository}</span>

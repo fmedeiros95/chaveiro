@@ -9,19 +9,30 @@ export const encodePath = (path: string) => toSegments(path).map(encodeURICompon
 
 export type RepoTab = "commits" | "prs" | "issues" | "actions";
 
-/** Nome de cada aba na URL. Em português, como o resto do app. */
+/** Dono e nome do repositório: é o que aparece na URL, como no GitHub. */
+export type RepoName = { owner: string; name: string };
+
+/** "dono/nome", como vem das listas do GitHub. */
+export function repoFromFullName(fullName: string): RepoName {
+  const [owner, name] = fullName.split("/");
+  return { owner, name };
+}
+
+const repoBase = ({ owner, name }: RepoName) => `/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
+
+/** Nome de cada aba na URL. */
 const TAB_SEGMENT: Record<RepoTab, string> = { commits: "commits", prs: "pulls", issues: "issues", actions: "actions" };
 
 /**
  * Forma da URL do repositório:
- *   /repos/7                      arquivos (raiz)
- *   /repos/7/arquivos/src/a.ts    arquivos (pasta ou arquivo)
- *   /repos/7/commits              lista de commits
- *   /repos/7/commits/abc1234      um commit
- *   /repos/7/pulls                pull requests (?estado=fechados)
- *   /repos/7/pulls/12[/arquivos]  uma PR (e os arquivos alterados)
- *   /repos/7/issues[/3]           issues, ou uma issue
- *   /repos/7/actions[/99]         execuções, ou uma execução (?log=)
+ *   /:owner/:repo                 files (root)
+ *   /:owner/:repo/files/src/a.ts      files (folder or file)
+ *   /:owner/:repo/commits              commit list
+ *   /:owner/:repo/commits/abc1234      one commit
+ *   /:owner/:repo/pulls                pull requests (?state=closed)
+ *   /:owner/:repo/pulls/12[/files]     one PR (and its changed files)
+ *   /:owner/:repo/issues[/3]           issues, or one issue
+ *   /:owner/:repo/actions[/99]         workflow runs, or one run (?log=)
  * Branch fica em ?ref=, porque pode conter barras.
  */
 export type RepoRoute =
@@ -34,16 +45,16 @@ export type RepoRoute =
 
 const positive = (value: string | undefined) => (value && /^\d+$/.test(value) && Number(value) > 0 ? Number(value) : undefined);
 
-/** Interpreta os segmentos depois de /repos/[id]. Null quando a URL não existe. */
+/** Interpreta os segmentos depois de /dono/repo. Null quando a URL não existe. */
 export function parseRepoSegments(segments: string[]): RepoRoute | null {
   const [head, second, third, fourth] = segments;
   if (head === undefined) return { view: "files", path: "" };
-  if (head === "arquivos") return { view: "files", path: segments.slice(1).join("/") };
+  if (head === "files") return { view: "files", path: segments.slice(1).join("/") };
   if (head === "commits") return second ? { view: "commit", sha: second } : { view: "list", tab: "commits" };
   if (head === "pulls") {
     if (second === undefined) return { view: "list", tab: "prs" };
     const number = positive(second);
-    return number && fourth === undefined ? { view: "pull", number, files: third === "arquivos" } : null;
+    return number && fourth === undefined ? { view: "pull", number, files: third === "files" } : null;
   }
   if (head === "issues") {
     if (second === undefined) return { view: "list", tab: "issues" };
@@ -68,36 +79,36 @@ export function tabOf(route: RepoRoute | null): RepoTab | undefined {
   return "actions";
 }
 
-type RepoLink = { path?: string; ref?: string; tab?: RepoTab; commit?: string; state?: "closed"; pull?: number; view?: "arquivos"; issue?: number; run?: number; log?: number };
+type RepoLink = { path?: string; ref?: string; tab?: RepoTab; commit?: string; state?: "closed"; pull?: number; view?: "files"; issue?: number; run?: number; log?: number };
 
-export function repoHref(id: number, options: RepoLink = {}): string {
+export function repoHref(repo: RepoName, options: RepoLink = {}): string {
   const query = new URLSearchParams();
   if (options.ref) query.set("ref", options.ref);
-  if (options.state) query.set("estado", "fechados");
+  if (options.state) query.set("state", "closed");
   if (options.log) query.set("log", String(options.log));
 
   let route = "";
   if (options.commit) route = `/commits/${encodeURIComponent(options.commit)}`;
-  else if (options.pull) route = `/pulls/${options.pull}${options.view === "arquivos" ? "/arquivos" : ""}`;
+  else if (options.pull) route = `/pulls/${options.pull}${options.view === "files" ? "/files" : ""}`;
   else if (options.issue) route = `/issues/${options.issue}`;
   else if (options.run) route = `/actions/${options.run}`;
   else if (options.tab) route = `/${TAB_SEGMENT[options.tab]}`;
-  else if (options.path) route = `/arquivos/${encodePath(options.path)}`;
+  else if (options.path) route = `/files/${encodePath(options.path)}`;
 
   // Histórico de uma pasta: a aba de commits filtra por caminho, em vez de mudar a URL.
   if (options.path && options.tab === "commits") query.set("path", options.path);
 
   const text = query.toString();
-  return `/repos/${id}${route}${text ? `?${text}` : ""}`;
+  return `${repoBase(repo)}${route}${text ? `?${text}` : ""}`;
 }
 
 /** Editor em tela cheia, aberto pela tecla "." ou pelo botão da aba Arquivos. */
-export function editorHref(id: number, options: { ref?: string; path?: string } = {}): string {
+export function editorHref(repo: RepoName, options: { ref?: string; path?: string } = {}): string {
   const query = new URLSearchParams();
   if (options.ref) query.set("ref", options.ref);
   const text = query.toString();
   const file = options.path ? `/${encodePath(options.path)}` : "";
-  return `/editor/${id}${file}${text ? `?${text}` : ""}`;
+  return `${repoBase(repo)}/editor${file}${text ? `?${text}` : ""}`;
 }
 
 const IMAGE_TYPES: Record<string, string> = {

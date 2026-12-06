@@ -9,14 +9,14 @@ import { LinkPending } from "@/components/layout/link-pending";
 import { CopyButton } from "@/features/clone/components/copy-button";
 import { formatDate } from "@/lib/format";
 import { loadCommitsAction } from "../actions";
-import { repoHref } from "../lib/paths";
+import { repoHref, type RepoName } from "../lib/paths";
 import type { Commit } from "../server/explorer";
 import { Avatar } from "@/components/ui/avatar";
 import { Empty, panel } from "./panel";
 
-type Props = { id: number; branch: string; path: string; initial: Page<Commit>; now: number };
+type Props = { id: number; repoName: RepoName; branch: string; path: string; initial: Page<Commit>; now: number };
 
-export function CommitList({ id, branch, path, initial, now }: Props) {
+export function CommitList({ id, repoName, branch, path, initial, now }: Props) {
   const load = useCallback((page: number) => loadCommitsAction(id, branch, path, page), [id, branch, path]);
   const { items, hasMore, loading, error, more } = useRemotePages(initial, load);
   const days = Map.groupBy(items, (commit) => formatDate(commit.date));
@@ -26,7 +26,7 @@ export function CommitList({ id, branch, path, initial, now }: Props) {
       {path && (
         <p className="text-sm text-muted-foreground">
           Histórico de <code className="font-mono text-foreground">{path}</code>.{" "}
-          <Link href={repoHref(id, { ref: branch, tab: "commits" })} className="text-primary hover:underline">
+          <Link href={repoHref(repoName, { ref: branch, tab: "commits" })} className="text-primary hover:underline">
             Ver todos os commits
           </Link>
         </p>
@@ -44,7 +44,7 @@ export function CommitList({ id, branch, path, initial, now }: Props) {
                   </span>
                 </PersonHover>
                 <div className="min-w-0 flex-1">
-                  <Link href={repoHref(id, { ref: branch, commit: commit.sha })} prefetch={false} className="block truncate font-medium hover:text-primary hover:underline">
+                  <Link href={repoHref(repoName, { ref: branch, commit: commit.sha })} prefetch={false} className="block truncate font-medium hover:text-primary hover:underline">
                     {commit.message} <span className="inline-block align-middle"><LinkPending /></span>
                   </Link>
                   <p className="text-xs text-muted-foreground">
