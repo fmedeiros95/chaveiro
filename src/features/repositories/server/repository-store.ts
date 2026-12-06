@@ -32,6 +32,12 @@ export function findRepositoryRecords(githubId: number): RepositoryRecord[] {
   return listRepositoryRecords().filter((record) => record.githubId === githubId);
 }
 
+/** Pela URL (/dono/nome). O GitHub ignora maiúsculas nos nomes, então aqui também. */
+export function findRepositoryRecordsByName(owner: string, name: string): RepositoryRecord[] {
+  const wanted = `${owner}/${name}`.toLowerCase();
+  return listRepositoryRecords().filter((record) => `${record.owner}/${record.name}`.toLowerCase() === wanted);
+}
+
 /** Troca a foto da conta de uma vez só: ou entra tudo, ou fica como estava. */
 export function replaceSnapshot(
   accountId: number,

@@ -28,7 +28,7 @@ const PERIODS = [
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   await connection();
   const query = await searchParams;
-  const days = PERIODS.find((p) => String(p.days) === query.dias)?.days ?? 14;
+  const days = PERIODS.find((p) => String(p.days) === query.days)?.days ?? 14;
   const logins = listAccounts().map((a) => a.login);
 
   if (logins.length === 0) {
@@ -52,7 +52,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           {PERIODS.map((p) => (
             <Link
               key={p.days}
-              href={`/?dias=${p.days}`}
+              href={`/?days=${p.days}`}
               aria-current={p.days === days ? "page" : undefined}
               className="flex items-center gap-1 rounded-md px-3 py-1 text-xs font-medium text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground"
             >
@@ -69,7 +69,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <ul className="flex flex-wrap gap-2 px-4 pb-3">
             {broken.map((r) => (
               <li key={r.githubId}>
-                <Link href={repoHref(r.githubId, { tab: "actions" })} prefetch={false} className="rounded-md bg-muted px-2 py-1 font-mono text-xs hover:text-primary">
+                <Link href={repoHref(r, { tab: "actions" })} prefetch={false} className="rounded-md bg-muted px-2 py-1 font-mono text-xs hover:text-primary">
                   {r.owner}/{r.name}
                 </Link>
               </li>

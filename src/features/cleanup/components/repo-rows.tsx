@@ -15,14 +15,14 @@ export function RepoRows({ repositories, now }: { repositories: Repository[]; no
         <li key={repo.githubId} className="flex items-center gap-3 px-4 py-2 text-sm">
           <span className="min-w-0 flex-1 truncate">
             <RepoHover id={repo.githubId}>
-              <Link href={repoHref(repo.githubId)} prefetch={false} className="hover:text-primary hover:underline">
+              <Link href={repoHref(repo)} prefetch={false} className="hover:text-primary hover:underline">
                 {repo.owner}/{repo.name}
               </Link>
             </RepoHover>
           </span>
           <span className="text-xs text-muted-foreground">{repo.pushedAt ? timeAgo(repo.pushedAt, now) : "nunca teve push"}</span>
-          <a href={`${repo.htmlUrl}/settings`} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">
-            Configurar no GitHub
+          <a href={`${repo.htmlUrl}/settings`} target="_blank" rel="noreferrer" className="shrink-0 text-xs text-primary hover:underline">
+            Configurar<span className="sr-only sm:not-sr-only"> no GitHub</span>
           </a>
         </li>
       ))}

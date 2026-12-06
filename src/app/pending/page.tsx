@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Freshness } from "@/components/layout/freshness";
-import { repoHref } from "@/features/explorer/lib/paths";
+import { repoHref, repoFromFullName } from "@/features/explorer/lib/paths";
 import { refreshInboxAction } from "@/features/inbox/actions";
 import { InboxView } from "@/features/inbox/components/inbox-view";
 import { loadInbox } from "@/features/inbox/server/inbox";
@@ -19,7 +19,7 @@ export default async function InboxPage() {
     items: section.items.map((item) => {
       const id = ids.get(item.repository.toLowerCase());
       const link = section.key === "issues" ? { tab: "issues" as const, issue: item.number } : { tab: "prs" as const, pull: item.number };
-      return { ...item, href: id ? repoHref(id, link) : null };
+      return { ...item, href: id ? repoHref(repoFromFullName(item.repository), link) : null };
     }),
   }));
 

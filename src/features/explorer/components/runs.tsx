@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { RerunButton } from "@/features/interact/components/rerun-button";
 import { actingAccounts } from "@/features/interact/server/accounts";
 import { timeAgo } from "@/lib/format";
-import { repoHref } from "../lib/paths";
+import { repoHref, type RepoName } from "../lib/paths";
 import { LogView } from "./log-view";
 import { listAnnotations, listJobs, readJobLog, readRun } from "../server/runs";
 import { panel } from "./panel";
@@ -17,7 +17,7 @@ const MAX_LOGS = 3;
 
 type Target = { accountId: number; owner: string; name: string };
 
-export async function RunView({ id, target, runId, fullLog = 0, now }: { id: number; target: Target; runId: number; fullLog?: number; now: number }) {
+export async function RunView({ id, repoName, target, runId, fullLog = 0, now }: { id: number; repoName: RepoName; target: Target; runId: number; fullLog?: number; now: number }) {
   const [run, jobs] = await Promise.all([readRun(target, runId), listJobs(target, runId)]);
   const failed = jobs.filter((job) => job.state === "failure");
 
@@ -48,7 +48,7 @@ export async function RunView({ id, target, runId, fullLog = 0, now }: { id: num
               <State state={job.state} />
               <span className="min-w-0 flex-1 truncate font-medium">{job.name}</span>
               <Link
-                href={`${repoHref(id, { tab: "actions", run: runId, log: full ? undefined : job.id })}#job-${job.id}`}
+                href={`${repoHref(repoName, { tab: "actions", run: runId, log: full ? undefined : job.id })}#job-${job.id}`}
                 scroll={false}
                 className="text-xs text-primary hover:underline"
               >

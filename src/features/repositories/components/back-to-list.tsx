@@ -10,7 +10,7 @@ export function BackToList() {
   return (
     <Link
       href="/repos"
-      className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      className="-my-2 flex w-fit items-center gap-1.5 px-1 py-2 text-sm text-muted-foreground hover:text-foreground"
       onClick={(event) => {
         event.preventDefault();
         router.push(sessionStorage.getItem(LIST_URL_KEY) ?? "/repos");
