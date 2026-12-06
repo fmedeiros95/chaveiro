@@ -16,7 +16,7 @@ type Props = { id: number; repoName: RepoName; branch: string; initial: Page<Pul
 export function PullList({ id, repoName, branch, initial, closed, now }: Props) {
   const load = useCallback((page: number) => loadPullsAction(id, closed, page), [id, closed]);
   const { items: pulls, hasMore, loading, error, more } = useRemotePages(initial, load);
-  const filter = "rounded-md px-3 py-1 text-xs font-medium text-muted-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
+  const filter = "inline-flex h-8 items-center rounded-md px-3 text-xs font-medium text-muted-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
   return (
     <div className="grid gap-3">
       <nav aria-label="Estado" className="flex gap-1">
@@ -43,10 +43,10 @@ export function PullList({ id, repoName, branch, initial, closed, now }: Props) 
               <li key={pull.number} className="flex gap-3 px-4 py-2.5">
                 <Icon className={`mt-0.5 size-4 shrink-0 ${color}`} aria-label={label} />
                 <div className="min-w-0">
-                  <Link href={repoHref(repoName, { tab: "prs", pull: pull.number })} prefetch={false} className="text-sm font-medium hover:text-primary hover:underline">
+                  <Link href={repoHref(repoName, { tab: "prs", pull: pull.number })} prefetch={false} className="text-sm font-medium break-words hover:text-primary hover:underline">
                     {pull.title} <span className="inline-block align-middle"><LinkPending /></span>
                   </Link>
-                  <p className="text-xs break-all text-muted-foreground">
+                  <p className="text-xs break-words text-muted-foreground">
                     #{pull.number} de {pull.author}, {pull.from} → {pull.to}, atualizado {timeAgo(pull.updatedAt, now)}
                   </p>
                 </div>

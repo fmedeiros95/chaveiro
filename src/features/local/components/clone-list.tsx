@@ -128,7 +128,7 @@ function CloneRow({ clone }: { clone: LocalClone }) {
           aria-hidden
           className={`size-2 shrink-0 rounded-full ${clone.error ? "bg-destructive" : isPending(clone) ? "bg-amber-500" : clone.behind ? "bg-primary" : "bg-emerald-500"}`}
         />
-        <div className="min-w-48 flex-1">
+        <div className="min-w-0 flex-1 basis-48">
           <p className="truncate text-sm font-medium">
             {clone.githubId ? (
               <Link href={repoHref(repoFromFullName(clone.fullName ?? ""))} prefetch={false} className="hover:text-primary hover:underline">
@@ -144,7 +144,7 @@ function CloneRow({ clone }: { clone: LocalClone }) {
           <GitBranch className="size-3 shrink-0" />
           <span className="truncate">{clone.branch}</span>
         </span>
-        <span className="flex w-44 justify-end gap-2 text-xs tabular-nums">
+        <span className="flex justify-end gap-2 text-xs tabular-nums sm:w-44">
           {clone.changes > 0 && <span className="text-amber-500">{clone.changes} alterado(s)</span>}
           {clone.ahead > 0 && (
             <Tip label="Commits para enviar (push)">

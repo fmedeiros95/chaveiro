@@ -2,14 +2,28 @@
 
 import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card"
 import { cn } from "cn"
+import { useCanHover } from "@/lib/use-can-hover"
 
 function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
   return <PreviewCardPrimitive.Root data-slot="hover-card" {...props} />
 }
 
-function HoverCardTrigger({ ...props }: PreviewCardPrimitive.Trigger.Props) {
+// No toque não há hover: o gatilho vira o próprio filho, sem cartão e sem abrir nada.
+function HoverCardTrigger({
+  render,
+  children,
+  ...props
+}: PreviewCardPrimitive.Trigger.Props) {
+  const canHover = useCanHover()
+  if (!canHover) return <>{render ?? children}</>
   return (
-    <PreviewCardPrimitive.Trigger data-slot="hover-card-trigger" {...props} />
+    <PreviewCardPrimitive.Trigger
+      data-slot="hover-card-trigger"
+      render={render}
+      {...props}
+    >
+      {children}
+    </PreviewCardPrimitive.Trigger>
   )
 }
 
@@ -25,6 +39,8 @@ function HoverCardContent({
     PreviewCardPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   >) {
+  const canHover = useCanHover()
+  if (!canHover) return null
   return (
     <PreviewCardPrimitive.Portal data-slot="hover-card-portal">
       <PreviewCardPrimitive.Positioner

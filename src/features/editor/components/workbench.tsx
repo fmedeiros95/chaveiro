@@ -241,10 +241,10 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
         >
           <Files className="size-4" />
         </button>
-        <button type="button" onClick={() => leave(backHref)} className="flex items-center gap-1.5 rounded-md px-2 py-1 text-sm hover:bg-muted" title="Voltar ao repositório">
-          <ArrowLeft className="size-4" />
-          <span className="text-muted-foreground">{owner}/</span>
-          <span className="font-medium">{name}</span>
+        <button type="button" onClick={() => leave(backHref)} className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm hover:bg-muted" title="Voltar ao repositório">
+          <ArrowLeft className="size-4 shrink-0" />
+          <span className="min-w-0 truncate text-muted-foreground">{owner}/</span>
+          <span className="min-w-0 truncate font-medium">{name}</span>
         </button>
         <SearchSelect
           options={branches.includes(gitRef) ? branches : [gitRef, ...branches]}
@@ -282,7 +282,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
           {panel === "files" ? (
             <>
               <div className="flex shrink-0 items-center gap-1 p-2">
-                <label className="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md border bg-background px-2 focus-within:ring-2 focus-within:ring-ring/40">
+                <label className="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md border bg-background px-2 focus-within:ring-2 focus-within:ring-ring/40 pointer-coarse:h-8">
                   <Search className="size-3.5 shrink-0 text-muted-foreground" />
                   <input
                     ref={filterInput}
@@ -341,7 +341,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
                             openFile(path);
                             setFilter("");
                           }}
-                          className="flex h-6 w-full items-center gap-1.5 px-3 text-left hover:bg-muted"
+                          className="flex h-6 w-full items-center gap-1.5 px-3 text-left hover:bg-muted pointer-coarse:h-8"
                         >
                           <span className="shrink-0">{path.split("/").at(-1)}</span>
                           <span className="truncate text-xs text-muted-foreground">{path}</span>
@@ -420,7 +420,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
                       type="button"
                       onClick={() => closeTab(path)}
                       aria-label={`Fechar ${path}`}
-                      className="grid size-5 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="grid size-5 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:size-7"
                     >
                       {kind ? <span className="size-2 rounded-full bg-current group-hover/tab:hidden" /> : null}
                       <X className={`size-3.5 ${kind ? "hidden group-hover/tab:block" : ""}`} />
@@ -432,8 +432,15 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
           )}
           {active && (
             <nav aria-label="Caminho" className="flex h-6 shrink-0 items-center gap-1 px-3 font-mono text-[11px] text-muted-foreground">
-              {active.split("/").join(" › ")}
-              {!canEdit && <span className="ml-auto font-sans">Só leitura: nenhuma conta sua escreve aqui</span>}
+              <span className="min-w-0 truncate" title={active}>
+                {active.split("/").join(" › ")}
+              </span>
+              {!canEdit && (
+                <span className="ml-auto shrink-0 font-sans">
+                  <span className="sm:hidden">Só leitura</span>
+                  <span className="hidden sm:inline">Só leitura: nenhuma conta sua escreve aqui</span>
+                </span>
+              )}
             </nav>
           )}
           <div className="min-h-0 flex-1">
@@ -443,7 +450,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
                   <span className="text-base font-medium text-foreground">
                     {owner}/{name}
                   </span>
-                  <span>Escolha um arquivo à esquerda ou aperte Ctrl+P para buscar pelo nome.</span>
+                  <span>Escolha um arquivo na lista ou aperte Ctrl+P para buscar pelo nome.</span>
                   <span>As mudanças ficam aqui até você fazer o commit, na aba Mudanças (Ctrl+S).</span>
                 </span>
               </Centered>
@@ -477,9 +484,10 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
         </main>
       </div>
 
-      <footer className="flex h-6 shrink-0 items-center gap-4 bg-primary px-3 text-[11px] text-primary-foreground">
-        <span className="flex items-center gap-1">
-          <GitBranch className="size-3" /> {gitRef}
+      <footer className="flex h-6 shrink-0 items-center gap-3 bg-primary px-3 text-[11px] text-primary-foreground sm:gap-4">
+        <span className="flex min-w-0 items-center gap-1">
+          <GitBranch className="size-3 shrink-0" />
+          <span className="truncate">{gitRef}</span>
         </span>
         <button type="button" onClick={() => setPanel("changes")} className="hover:underline">
           {changes.length === 0 ? "Sem mudanças" : changes.length === 1 ? "1 mudança" : `${changes.length} mudanças`}
@@ -487,10 +495,10 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
         <span className="flex-1" />
         {active && current?.status === "text" && cursor && (
           <>
-            <span>
+            <span className="hidden sm:inline">
               Ln {cursor.line}, Col {cursor.column}
             </span>
-            <span>{cursor.language}</span>
+            <span className="hidden sm:inline">{cursor.language}</span>
           </>
         )}
         <select
@@ -522,7 +530,7 @@ function PanelButton({ active, onClick, icon, label, count }: { active: boolean;
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className="flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground [&_svg]:size-3.5"
+      className="flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground pointer-coarse:h-8 [&_svg]:size-3.5"
     >
       {icon}
       {label}
@@ -553,7 +561,7 @@ function NewFile({ initial, problem, onCreate, onCancel }: { initial: string; pr
         placeholder="pasta/arquivo.ts"
         aria-label="Caminho do arquivo novo"
         aria-invalid={Boolean(error)}
-        className="h-7 rounded-md border bg-background px-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+        className="h-7 rounded-md border bg-background px-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive pointer-coarse:h-8"
       />
       {error && <span className="text-xs text-destructive">{error}</span>}
     </form>
@@ -669,7 +677,7 @@ function CommitPanel({ id, gitRef, isBranch, branches, base, accounts, changes, 
                   placeholder="minha-branch"
                   aria-label="Nome da branch nova"
                   aria-invalid={Boolean(branchError)}
-                  className="h-7 rounded-md border bg-background px-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+                  className="h-7 rounded-md border bg-background px-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive pointer-coarse:h-8"
                 />
                 {branchError && <span className="text-destructive">{branchError}</span>}
               </>
@@ -703,7 +711,7 @@ function CommitPanel({ id, gitRef, isBranch, branches, base, accounts, changes, 
                 onClick={() => onOpen(change)}
                 disabled={change.kind === "deleted"}
                 title={change.path}
-                className="flex h-6 min-w-0 flex-1 items-center gap-1.5 pl-3 text-left"
+                className="flex h-6 min-w-0 flex-1 items-center gap-1.5 pl-3 text-left pointer-coarse:h-8"
               >
                 <span className={`truncate ${change.kind === "deleted" ? "line-through" : ""}`}>{change.path.split("/").at(-1)}</span>
                 <span className="truncate text-xs text-muted-foreground">{change.path.includes("/") ? change.path.slice(0, change.path.lastIndexOf("/")) : ""}</span>
@@ -713,7 +721,7 @@ function CommitPanel({ id, gitRef, isBranch, branches, base, accounts, changes, 
                 onClick={() => onDiscard(change)}
                 aria-label={`Descartar mudança em ${change.path}`}
                 title="Descartar mudança"
-                className="grid size-5 place-items-center rounded text-muted-foreground opacity-0 group-hover/item:opacity-100 hover:bg-background hover:text-foreground focus-visible:opacity-100"
+                className="grid size-5 place-items-center rounded text-muted-foreground opacity-0 group-hover/item:opacity-100 hover:bg-background hover:text-foreground focus-visible:opacity-100 pointer-coarse:size-7 pointer-coarse:opacity-100"
               >
                 <Undo2 className="size-3" />
               </button>
