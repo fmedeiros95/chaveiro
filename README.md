@@ -6,6 +6,19 @@ que ficou para trás, tudo a partir da sua máquina.
 
 > O Chaveiro roda **somente na sua máquina**. Não publique em servidor: os tokens ficam no seu computador.
 
+## Telas
+
+As capturas usam dados fictícios (contas e repositórios de exemplo).
+
+|                                                  |                                                  |
+| ------------------------------------------------ | ------------------------------------------------ |
+| ![Início](docs/screenshots/inicio.png)           | ![Repositórios](docs/screenshots/repos.png)      |
+| **Início**: feed e calendário de contribuições   | **Repositórios**: todas as contas num lugar só   |
+| ![Arquivos](docs/screenshots/arquivos.png)       | ![Commits](docs/screenshots/commits.png)         |
+| **Arquivos**: README e pastas, sem baixar nada   | **Commits**: histórico da branch                 |
+| ![Pull request](docs/screenshots/pull-request.png) | ![Editor](docs/screenshots/editor.png)         |
+| **Pull request**: conversa, checks e merge       | **Editor**: edição de arquivos e commit direto   |
+
 ## Recursos
 
 **Contas e repositórios**
