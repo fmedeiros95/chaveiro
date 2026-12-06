@@ -34,7 +34,7 @@ export function RepoNav({ repoName, branches, defaultBranch }: { repoName: RepoN
 
   return (
     <div className="flex min-h-10 flex-wrap items-end justify-between gap-3 border-b">
-      <nav className="flex gap-4" aria-label="Seções do repositório">
+      <nav className="flex max-w-full gap-4 overflow-x-auto whitespace-nowrap" aria-label="Seções do repositório">
         {TABS.map(({ value, label }) => (
           <Link
             key={label}

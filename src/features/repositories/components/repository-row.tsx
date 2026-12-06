@@ -24,7 +24,7 @@ export function RepositoryRow({ repository, accounts, favorite, now }: Props) {
         <p className="flex items-center gap-2 text-sm">
           <RepoHover id={repository.githubId}>
             <Link href={repoHref(repository)} prefetch={false} className="truncate hover:text-primary hover:underline">
-              <span className="text-muted-foreground">{repository.owner}/</span>
+              <span className="hidden text-muted-foreground sm:inline">{repository.owner}/</span>
               <span className="font-medium">{repository.name}</span>
             </Link>
           </RepoHover>

@@ -40,7 +40,7 @@ export default async function RepositoryLayout({ params, children }: LayoutProps
       </Suspense>
       <header className="flex flex-wrap items-start gap-3">
         <Avatar login={repo.owner} className="size-12 rounded-xl!" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_12rem]">
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight break-all">
             <Link href={repoHref(repo)}>
               <span className="font-normal text-muted-foreground">{repo.owner}/</span>
@@ -73,10 +73,12 @@ export default async function RepositoryLayout({ params, children }: LayoutProps
             ))}
           </ul>
         </div>
-        <a href={repo.htmlUrl} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
-          <ExternalLink /> Abrir no GitHub
-        </a>
-        <CloneDialog githubId={repo.githubId} owner={repo.owner} name={repo.name} accounts={accounts} />
+        <div className="flex w-full flex-wrap gap-2 md:w-auto">
+          <a href={repo.htmlUrl} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <ExternalLink /> Abrir no GitHub
+          </a>
+          <CloneDialog githubId={repo.githubId} owner={repo.owner} name={repo.name} accounts={accounts} />
+        </div>
       </header>
       <Suspense fallback={<Bone className="h-10 w-full" />}>
         <Nav repo={{ owner: repo.owner, name: repo.name }} target={{ accountId: repo.accountId, owner: repo.owner, name: repo.name }} />
