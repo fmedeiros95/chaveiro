@@ -77,6 +77,8 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
     () => new Set(firstFile ? parentsOf(firstFile) : initialPath ? [...parentsOf(initialPath), initialPath] : []),
   );
   const [panel, setPanel] = useState<"files" | "changes">("files");
+  // No celular, árvore e código não cabem lado a lado: um aparece por vez. Em telas médias para cima, os dois ficam.
+  const [treeOpen, setTreeOpen] = useState(!firstFile);
   const [filter, setFilter] = useState("");
   // A cada clique em "Novo arquivo" o campo recomeça (e volta a ter foco).
   const [creating, setCreating] = useState<{ folder: string; n: number } | null>(null);
@@ -119,6 +121,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
   }, [firstFile, fetchFile]);
 
   const openFile = (path: string, options: { diff?: boolean } = {}) => {
+    setTreeOpen(false);
     // Arquivo criado aqui não está no commit: já tem o texto, não há o que baixar.
     if (!files[path] && items.get(path)?.type === "blob") {
       setFiles((current) => (current[path] ? current : { ...current, [path]: { status: "loading" } }));
@@ -229,6 +232,15 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <header className="flex h-11 shrink-0 items-center gap-2 border-b bg-card px-2">
+        <button
+          type="button"
+          onClick={() => setTreeOpen(!treeOpen)}
+          aria-expanded={treeOpen}
+          aria-label="Mostrar arquivos"
+          className="grid size-8 shrink-0 place-items-center rounded-md hover:bg-muted md:hidden"
+        >
+          <Files className="size-4" />
+        </button>
         <button type="button" onClick={() => leave(backHref)} className="flex items-center gap-1.5 rounded-md px-2 py-1 text-sm hover:bg-muted" title="Voltar ao repositório">
           <ArrowLeft className="size-4" />
           <span className="text-muted-foreground">{owner}/</span>
@@ -256,7 +268,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="flex w-64 shrink-0 flex-col border-r bg-card lg:w-72" aria-label="Barra lateral">
+        <aside className={`${treeOpen ? "flex" : "hidden"} w-full shrink-0 flex-col border-r bg-card md:flex md:w-64 lg:w-72`} aria-label="Barra lateral">
           <div className="flex shrink-0 items-center gap-1 border-b p-1">
             <PanelButton active={panel === "files"} onClick={() => setPanel("files")} icon={<Files />} label="Arquivos" />
             <PanelButton
@@ -387,7 +399,7 @@ export function Workbench({ id, owner, name, gitRef, isBranch, branches, snapsho
           )}
         </aside>
 
-        <main className="flex min-w-0 flex-1 flex-col">
+        <main className={`${treeOpen ? "hidden" : "flex"} min-w-0 flex-1 flex-col md:flex`}>
           {open.length > 0 && (
             <div role="tablist" aria-label="Arquivos abertos" className="flex h-9 shrink-0 overflow-x-auto border-b bg-card">
               {open.map((path) => {
