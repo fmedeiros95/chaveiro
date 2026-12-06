@@ -132,7 +132,7 @@ function Row({ item, now }: { item: FeedItem; now: number }) {
       </span>
       </PersonHover>
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs break-words text-muted-foreground">
           {item.kind === "issue_closed" ? (
             <>
               {verb} <span className="font-medium text-foreground">{item.actor}</span>

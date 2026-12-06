@@ -12,7 +12,7 @@ import type { Issue } from "../server/issues";
 import { Labels, StateIcon } from "./issue-parts";
 import { Empty, panel } from "./panel";
 
-const filter = "flex items-center gap-1 rounded-md px-3 py-1 text-xs font-medium text-muted-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
+const filter = "flex h-8 items-center gap-1 rounded-md px-3 text-xs font-medium text-muted-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground";
 
 export function IssueList({ id, repoName, initial, closed, now }: { id: number; repoName: RepoName; initial: Page<Issue>; closed: boolean; now: number }) {
   const load = useCallback((page: number) => loadIssuesAction(id, closed, page), [id, closed]);

@@ -80,7 +80,8 @@ export function CodeEditor({ path, text, original, readOnly, theme, onChange, on
   useEffect(() => {
     const element = host.current!;
     const fontFamily = getComputedStyle(document.documentElement).getPropertyValue("--font-code").trim() || "monospace";
-    const options = { automaticLayout: true, fontFamily, fontSize: 13, minimap: { enabled: !diff }, scrollBeyondLastLine: false, tabSize: 2 };
+    // Num celular o minimapa come uma faixa grande da largura; só aparece quando sobra espaço.
+    const options = { automaticLayout: true, fontFamily, fontSize: 13, minimap: { enabled: !diff && element.clientWidth > 600 }, scrollBeyondLastLine: false, tabSize: 2 };
     const created = diff
       ? monaco.editor.createDiffEditor(element, { ...options, renderSideBySide: element.clientWidth > 700, originalEditable: false })
       : monaco.editor.create(element, options);

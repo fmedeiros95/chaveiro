@@ -21,8 +21,8 @@ export function RepoRows({ repositories, now }: { repositories: Repository[]; no
             </RepoHover>
           </span>
           <span className="text-xs text-muted-foreground">{repo.pushedAt ? timeAgo(repo.pushedAt, now) : "nunca teve push"}</span>
-          <a href={`${repo.htmlUrl}/settings`} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">
-            Configurar no GitHub
+          <a href={`${repo.htmlUrl}/settings`} target="_blank" rel="noreferrer" className="shrink-0 text-xs text-primary hover:underline">
+            Configurar<span className="sr-only sm:not-sr-only"> no GitHub</span>
           </a>
         </li>
       ))}
