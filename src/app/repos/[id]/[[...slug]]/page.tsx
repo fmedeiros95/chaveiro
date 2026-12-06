@@ -14,7 +14,7 @@ import { listIssues } from "@/features/explorer/server/issues";
 import { listRuns } from "@/features/explorer/server/runs";
 import { PullList } from "@/features/explorer/components/pull-list";
 import { PullView } from "@/features/explorer/components/pull-view";
-import { repoHref, toSegments } from "@/features/explorer/lib/paths";
+import { parseRepoSegments, repoHref, toSegments, type RepoRoute } from "@/features/explorer/lib/paths";
 import { defaultBranch, listCommits, listPulls, readCommit } from "@/features/explorer/server/explorer";
 import { findRepositoryRecords } from "@/features/repositories/server/repository-store";
 import { GitHubError } from "@/server/github/client";
@@ -22,88 +22,93 @@ import { GitHubError } from "@/server/github/client";
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 const back = "flex w-fit items-center gap-1.5 text-sm text-primary hover:underline";
 
-export default async function RepositoryPage({ params, searchParams }: PageProps<"/repo/[id]">) {
-  const id = Number((await params).id);
+/** Chave que muda só quando muda o TIPO de tela: dentro dela, o conteúdo atual fica visível até o próximo chegar. */
+function viewKey(route: RepoRoute) {
+  if (route.view === "commit") return `commit:${route.sha}`;
+  if (route.view === "pull") return `pr:${route.number}`;
+  if (route.view === "issue") return `issue:${route.number}`;
+  if (route.view === "run") return `run:${route.id}`;
+  return route.view === "list" ? route.tab : "files";
+}
+
+export default async function RepositoryPage({ params, searchParams }: PageProps<"/repos/[id]/[[...slug]]">) {
+  const { id: rawId, slug = [] } = await params;
+  const id = Number(rawId);
   const repo = Number.isSafeInteger(id) ? findRepositoryRecords(id)[0] : undefined;
   if (!repo) notFound();
+  const route = parseRepoSegments(slug) ?? notFound();
   const target = { accountId: repo.accountId, owner: repo.owner, name: repo.name };
 
   const query = await searchParams;
-  const path = first(query.path) ?? "";
-  const sha = first(query.commit);
-  const aba = first(query.aba);
-  const tab = aba === "commits" || aba === "prs" || aba === "issues" || aba === "actions" ? aba : undefined;
-  const issue = tab === "issues" ? Math.max(0, Math.trunc(Number(first(query.issue))) || 0) : 0;
-  const run = tab === "actions" ? Math.max(0, Math.trunc(Number(first(query.run))) || 0) : 0;
-  const pull = tab === "prs" ? Math.max(0, Math.trunc(Number(first(query.pr))) || 0) : 0;
+  const ref = first(query.ref);
   const closed = first(query.estado) === "fechados";
   const now = Date.now();
+  // Pasta de arquivos vem da URL; o histórico de commits ainda filtra por ?path=.
+  const path = route.view === "files" ? route.path : (first(query.path) ?? "");
 
-  // A chave só muda quando muda o TIPO de tela. Dentro dela (pastas, páginas,
-  // filtros) o conteúdo atual fica visível até o próximo chegar.
-  const view = sha ? `commit:${sha}` : pull ? `pr:${pull}` : issue ? `issue:${issue}` : run ? `run:${run}` : (tab ?? "files");
-  const fallback = sha ? <CommitSkeleton /> : pull ? <PullSkeleton /> : tab ? <CommitsSkeleton toolbar={false} /> : <FilesSkeleton />;
+  const fallback =
+    route.view === "commit" ? <CommitSkeleton /> : route.view === "pull" ? <PullSkeleton /> : route.view === "files" ? <FilesSkeleton /> : <CommitsSkeleton toolbar={false} />;
 
   return (
-    <Suspense key={view} fallback={fallback}>
+    <Suspense key={viewKey(route)} fallback={fallback}>
       <Body />
     </Suspense>
   );
 
   async function Body() {
     try {
-      if (sha) {
+      if (route.view === "commit") {
         return (
           <div className="grid grid-cols-1 gap-4">
             <Link href={repoHref(id, { tab: "commits" })} className={back}>
               <ArrowLeft className="size-3.5" /> Commits
             </Link>
-            <CommitView id={id} commit={await readCommit(target, sha)} now={now} />
+            <CommitView id={id} commit={await readCommit(target, route.sha)} now={now} />
           </div>
         );
       }
-      if (pull) {
+      if (route.view === "pull") {
         return (
           <div className="grid grid-cols-1 gap-4">
             <Link href={repoHref(id, { tab: "prs" })} className={back}>
               <ArrowLeft className="size-3.5" /> Pull requests
             </Link>
-            {await PullView({ id, target, number: pull, files: first(query.ver) === "arquivos", now })}
+            {await PullView({ id, target, number: route.number, files: route.files, now })}
           </div>
         );
       }
-      if (issue) {
+      if (route.view === "issue") {
         return (
           <div className="grid grid-cols-1 gap-4">
             <Link href={repoHref(id, { tab: "issues" })} className={back}>
               <ArrowLeft className="size-3.5" /> Issues
             </Link>
-            {await IssueView({ id, target, number: issue, now })}
+            {await IssueView({ id, target, number: route.number, now })}
           </div>
         );
       }
-      if (run) {
+      if (route.view === "run") {
         return (
           <div className="grid grid-cols-1 gap-4">
             <Link href={repoHref(id, { tab: "actions" })} className={back}>
               <ArrowLeft className="size-3.5" /> Execuções
             </Link>
-            {await RunView({ id, target, runId: run, fullLog: Math.max(0, Math.trunc(Number(first(query.log))) || 0), now })}
+            {await RunView({ id, target, runId: route.id, fullLog: Math.max(0, Math.trunc(Number(first(query.log))) || 0), now })}
           </div>
         );
       }
-      if (tab === "issues") {
+      if (route.view === "list" && route.tab === "issues") {
         const initial = await listIssues(target, closed ? "closed" : "open");
         return <IssueList key={String(closed)} id={id} closed={closed} now={now} initial={initial} />;
       }
-      if (tab === "actions") return <RunList id={id} now={now} initial={await listRuns(target)} />;
+      if (route.view === "list" && route.tab === "actions") return <RunList id={id} now={now} initial={await listRuns(target)} />;
       toSegments(path);
-      const branch = first(query.ref) ?? (await defaultBranch(target));
-      if (tab === "commits") {
+      const branch = ref ?? (await defaultBranch(target));
+      if (route.view === "list" && route.tab === "commits") {
         const initial = await listCommits(target, branch, { path });
         return <CommitList key={`${branch}:${path}`} id={id} branch={branch} path={path} now={now} initial={initial} />;
       }
-      if (tab === "prs") {
+      if (route.view === "list" && route.tab === "prs") {
         const initial = await listPulls(target, closed ? "closed" : "open");
         return <PullList key={String(closed)} id={id} branch={branch} closed={closed} now={now} initial={initial} />;
       }

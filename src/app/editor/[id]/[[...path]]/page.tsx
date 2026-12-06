@@ -18,17 +18,18 @@ function repository(raw: string) {
   return repo && { id, repo, target: { accountId: repo.accountId, owner: repo.owner, name: repo.name } };
 }
 
-export async function generateMetadata({ params }: PageProps<"/editor/[id]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/editor/[id]/[[...path]]">): Promise<Metadata> {
   const found = repository((await params).id);
   return { title: found ? `${found.repo.owner}/${found.repo.name} · Editor · Chaveiro` : "Chaveiro" };
 }
 
-export default async function EditorPage({ params, searchParams }: PageProps<"/editor/[id]">) {
-  const found = repository((await params).id);
+export default async function EditorPage({ params, searchParams }: PageProps<"/editor/[id]/[[...path]]">) {
+  const { id: rawId, path: segments = [] } = await params;
+  const found = repository(rawId);
   if (!found) notFound();
   const { id, repo, target } = found;
   const query = await searchParams;
-  const path = first(query.path) ?? "";
+  const path = segments.join("/");
 
   let data;
   try {
