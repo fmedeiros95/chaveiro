@@ -59,8 +59,8 @@ export function CloneDialog({ githubId, owner, name, accounts, compact }: Props)
         <div className="justify-self-end">
           <CopyButton text={command} label="Copiar comando" />
         </div>
-        <CloneHere key={account.id} githubId={githubId} accountId={account.id} />
-        {protocol === "ssh" && <SshHostForm key={account.id} account={account} />}
+        <CloneHere key={`clone-${account.id}`} githubId={githubId} accountId={account.id} />
+        {protocol === "ssh" && <SshHostForm key={`ssh-${account.id}`} account={account} />}
         {protocol === "token" && (
           <p className="text-xs text-muted-foreground">
             Usa o token de {account.login} salvo aqui, sem pedir senha, inclusive no pull e no push. O token não vai no
